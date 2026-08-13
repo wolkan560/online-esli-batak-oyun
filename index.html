@@ -1,0 +1,9688 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Batak Masası</title>
+  <style>
+
+/* ===== CSS BÖLÜMÜ BAŞLANGIÇ ===== */
+
+:root {
+    --bg: #0b1110;
+    --panel: #111a18;
+    --panel-2: #16211e;
+    --table: #12382d;
+    --table-dark: #0d2b23;
+    --border: rgba(255,255,255,.09);
+    --border-light: rgba(255,255,255,.14);
+    --text: #f3f6f4;
+    --muted: #8e9c96;
+    --accent: #d8b45a;
+    --accent-soft: rgba(216,180,90,.14);
+    --green: #43c88a;
+    --red: #e56b6f;
+    --radius: 12px;
+    --shadow: 0 12px 35px rgba(0,0,0,.28);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+}
+
+body {
+    background: radial-gradient(
+            circle at 50% 30%,
+            #182522 0%,
+            #0b1110 65%
+        );
+    color: var(--text);
+    font-family: Inter,
+        system-ui,
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+    overflow: hidden;
+}
+
+button,
+input {
+    font: inherit;
+}
+
+#app {
+    width: 100%;
+    height: 100vh;
+}
+
+.app {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.topbar {
+    height: 58px;
+    min-height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px;
+    background: rgba(10,16,14,.96);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 4px 18px rgba(0,0,0,.20);
+    z-index: 20;
+}
+
+.title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.title h1 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: .2px;
+    color: #f4f6f5;
+}
+
+.controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.controls button {
+    border: 1px solid var(--border-light);
+    background: #17201e;
+    color: #dce4e0;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s ease,
+        border-color .15s ease,
+        transform .15s ease;
+}
+
+.controls button:hover {
+    background: #202c29;
+    border-color: rgba(255,255,255,.18);
+}
+
+.controls button:active {
+    transform: translateY(1px);
+}
+
+.controls button.success {
+    background: #173b2d;
+    border-color: rgba(67,200,138,.35);
+    color: #9ce9c5;
+}
+
+.controls button.success:hover {
+    background: #1c4937;
+}
+
+.layout {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 190px
+        minmax(650px, 1fr)
+        250px;
+    gap: 10px;
+    padding: 10px;
+    overflow: hidden;
+}
+
+.left-panel {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.deal-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+}
+
+.deal-info > div {
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.deal-info > div:last-child {
+    border-bottom: 0;
+}
+
+.deal-info > div::first-letter {
+    color: var(--text);
+}
+
+.score-board {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+}
+
+.score-target {
+    padding: 11px 12px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-bottom: 1px solid var(--border);
+}
+
+.score-table-wrap {
+    max-height: 600px;
+    overflow-y: auto;
+}
+
+.score-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+.score-table th {
+    padding: 9px 6px;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    background: rgba(255,255,255,.025);
+    border-bottom: 1px solid var(--border);
+}
+
+.score-table td {
+    padding: 8px 6px;
+    text-align: center;
+    color: #dce4e0;
+    border-bottom: 1px solid rgba(255,255,255,.05);
+}
+
+.score-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.score-table tbody tr:hover {
+    background: rgba(255,255,255,.025);
+}
+
+.game-panel {
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
+}
+
+.board {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    position: relative;
+    display: grid;
+    grid-template-columns: 125px
+        minmax(420px, 1fr)
+        125px;
+    grid-template-rows: 125px
+        minmax(190px, 1fr)
+        125px;
+    gap: 8px;
+    padding: 12px;
+    border-radius: 16px;
+    background: radial-gradient(
+            ellipse at center,
+            rgba(37,104,79,.96) 0%,
+            rgba(18,67,52,.98) 48%,
+            rgba(11,43,34,1) 100%
+        );
+    border: 1px solid rgba(255,255,255,.08);
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,.18),
+        inset 0 0 70px rgba(0,0,0,.18),
+        0 15px 40px rgba(0,0,0,.28);
+    overflow: hidden;
+}
+
+.board::before {
+    content: "";
+    position: absolute;
+    inset: 10px;
+    border: 1px solid rgba(255,255,255,.07);
+    border-radius: 12px;
+    pointer-events: none;
+}
+
+.players {
+    display: contents;
+}
+
+.seat {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 8px;
+    background: rgba(7,20,16,.30);
+    border: 1px solid rgba(255,255,255,.06);
+    border-radius: 10px;
+    box-shadow: none;
+    transition: background .2s ease,
+        border-color .2s ease,
+        box-shadow .2s ease;
+}
+
+#seat1 {
+    grid-column: 2;
+    grid-row: 1;
+    width: 100%;
+    min-height: 0;
+    align-self: stretch;
+}
+
+#seat4 {
+    grid-column: 1;
+    grid-row: 2;
+    width: 100%;
+    min-height: 0;
+}
+
+#seat2 {
+    grid-column: 3;
+    grid-row: 2;
+    width: 100%;
+    min-height: 0;
+}
+
+#seat3 {
+    grid-column: 2;
+    grid-row: 3;
+    width: 100%;
+    min-height: 0;
+}
+
+.seat.current-turn {
+    border-color: rgba(216,180,90,.55);
+    background: linear-gradient(
+            180deg,
+            rgba(216,180,90,.10),
+            rgba(7,20,16,.30)
+        );
+    box-shadow: 0 0 0 1px rgba(216,180,90,.10),
+        0 0 22px rgba(216,180,90,.10);
+}
+
+.seat-header {
+    min-height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.seat-name {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.seat-name .name {
+    font-size: 12px;
+    font-weight: 700;
+    color: #eef3f0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.count-area {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 5px;
+    min-width: 0;
+}
+
+.count {
+    font-size: 10px;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+.claim-player-btn {
+    border: 1px solid rgba(216,180,90,.35);
+    background: rgba(216,180,90,.10);
+    color: #f0d98c;
+    border-radius: 6px;
+    padding: 3px 7px;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.claim-player-btn:hover {
+    background: rgba(216,180,90,.18);
+}
+
+.hand {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    align-content: center;
+    gap: 5px;
+    padding: 4px;
+    overflow: auto;
+    scrollbar-width: thin;
+}
+
+.card {
+    position: relative;
+    width: 48px;
+    height: 68px;
+    flex: 0 0 auto;
+    padding: 5px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border-radius: 6px;
+    border: 1px solid #d7d7d7;
+    background: linear-gradient(
+            145deg,
+            #ffffff,
+            #eeeeee
+        );
+    color: #151515;
+    box-shadow: 0 3px 7px rgba(0,0,0,.28);
+    cursor: default;
+    transition: transform .14s ease,
+        box-shadow .14s ease,
+        border-color .14s ease;
+}
+
+.card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 7px 13px rgba(0,0,0,.32);
+}
+
+.card .corner {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    line-height: 1;
+    font-size: 11px;
+}
+
+.card .rank {
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.card .suit {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 21px;
+}
+
+.card.suit-H {
+    color: #d9363e;
+}
+
+.card.suit-D {
+    color: #d88724;
+}
+
+.card.suit-C {
+    color: #2684d8;
+}
+
+.card.suit-S {
+    color: #202020;
+}
+
+.card.playable {
+    border: 2px solid var(--accent);
+    box-shadow: 0 0 0 2px rgba(216,180,90,.08),
+        0 6px 16px rgba(216,180,90,.18);
+    cursor: pointer;
+    transform: translateY(-3px);
+}
+
+.card.playable:hover {
+    transform: translateY(-7px);
+    box-shadow: 0 10px 20px rgba(216,180,90,.25);
+}
+
+.card-back {
+    width: 36px;
+    height: 52px;
+    flex: 0 0 auto;
+    border-radius: 5px;
+    border: 1px solid rgba(255,255,255,.20);
+    background: linear-gradient(
+            135deg,
+            #1c4d40,
+            #102d25
+        );
+    box-shadow: 0 2px 5px rgba(0,0,0,.30);
+    position: relative;
+}
+
+.card-back::after {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border: 1px solid rgba(216,180,90,.30);
+    border-radius: 3px;
+}
+
+.played-area {
+    grid-column: 2;
+    grid-row: 2;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    background: rgba(5,23,17,.24);
+    border: 1px solid rgba(255,255,255,.06);
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+}
+
+.trick-grid {
+    width: min(100%, 280px);
+    height: min(100%, 190px);
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-rows: 1fr 1fr 1fr;
+    gap: 5px;
+    align-items: center;
+    justify-items: center;
+}
+
+.trick-slot {
+    width: 62px;
+    height: 62px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background: rgba(0,0,0,.10);
+    border: 1px solid rgba(255,255,255,.05);
+    transition: background .15s ease,
+        border-color .15s ease;
+}
+
+.trick-slot .mini {
+    font-size: 9px;
+    color: rgba(255,255,255,.25);
+}
+
+.trick-slot.current {
+    background: rgba(216,180,90,.10);
+    border-color: rgba(216,180,90,.38);
+}
+
+.trick-slot.leader {
+    border-color: rgba(67,200,138,.35);
+    background: rgba(67,200,138,.07);
+}
+
+.trick-slot.winner {
+    border-color: rgba(67,200,138,.50);
+    background: rgba(67,200,138,.10);
+}
+
+.card.small {
+    width: 40px;
+    height: 56px;
+    border-radius: 5px;
+    padding: 4px;
+}
+
+.card.small .rank {
+    font-size: 11px;
+}
+
+.card.small .suit {
+    font-size: 17px;
+}
+
+.seat-footer {
+    min-height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.mini {
+    font-size: 9px;
+    color: var(--muted);
+}
+
+.team-info {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    min-width: 0;
+}
+
+.team-score {
+    margin: 0;
+    font-size: 10px;
+    font-weight: 700;
+    color: #e4c76e;
+    white-space: nowrap;
+}
+
+.trick-stack {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    height: 26px;
+}
+
+.trick-stack .card-back {
+    width: 18px;
+    height: 25px;
+    margin-left: -9px;
+    transform: rotate(90deg);
+    transform-origin: center;
+}
+
+.trick-stack .card-back:first-child {
+    margin-left: 0;
+}
+
+.right-panel {
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+#chatPanel {
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+}
+
+#chatHeader {
+    height: 42px;
+    min-height: 42px;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #e6ece9;
+    background: rgba(255,255,255,.025);
+    border-bottom: 1px solid var(--border);
+}
+
+#chatMessages {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 10px;
+    scrollbar-width: thin;
+}
+
+#chatSpacer {
+    height: 2px;
+}
+
+#chatList {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+#chatInputArea {
+    display: flex;
+    gap: 6px;
+    padding: 8px;
+    border-top: 1px solid var(--border);
+    background: rgba(0,0,0,.12);
+}
+
+#chatInput {
+    flex: 1;
+    min-width: 0;
+    height: 34px;
+    padding: 0 9px;
+    border-radius: 7px;
+    border: 1px solid var(--border-light);
+    outline: none;
+    background: #0d1513;
+    color: var(--text);
+    font-size: 11px;
+}
+
+#chatInput::placeholder {
+    color: #66736e;
+}
+
+#chatInput:focus {
+    border-color: rgba(216,180,90,.45);
+    box-shadow: 0 0 0 2px rgba(216,180,90,.06);
+}
+
+#chatSendBtn {
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 7px;
+    border: 1px solid rgba(216,180,90,.28);
+    background: rgba(216,180,90,.10);
+    color: #e6cc83;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+#chatSendBtn:hover {
+    background: rgba(216,180,90,.17);
+}
+
+.table-dialog {
+    position: absolute;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,.42);
+    backdrop-filter: blur(3px);
+}
+
+.table-dialog.hidden {
+    display: none;
+}
+
+.dialog-box {
+    width: min(330px, 90%);
+    padding: 18px;
+    border-radius: 12px;
+    background: #121b18;
+    border: 1px solid var(--border-light);
+    box-shadow: 0 20px 50px rgba(0,0,0,.45);
+}
+
+.dialog-title {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.dialog-player {
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 14px;
+}
+
+.dialog-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 7px;
+}
+
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translate(-50%, 20px);
+    opacity: 0;
+    pointer-events: none;
+    padding: 9px 14px;
+    border-radius: 8px;
+    background: #17211e;
+    border: 1px solid var(--border-light);
+    color: #e8eeeb;
+    font-size: 11px;
+    box-shadow: var(--shadow);
+    transition: opacity .2s ease,
+        transform .2s ease;
+    z-index: 100;
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+* {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,.16)
+        transparent;
+}
+
+*::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,.14);
+    border-radius: 10px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+    background: rgba(255,255,255,.22);
+}
+
+@media (max-width: 1200px) {
+    .layout {
+        grid-template-columns: 165px
+                minmax(550px, 1fr)
+                210px;
+    }
+
+    .board {
+        grid-template-columns: 105px
+                minmax(350px, 1fr)
+                105px;
+        grid-template-rows: 110px
+                minmax(170px, 1fr)
+                110px;
+    }
+
+    .card {
+        width: 43px;
+        height: 62px;
+    }
+}
+
+@media (max-width: 950px) {
+    body {
+        overflow: auto;
+    }
+
+    .app {
+        min-height: 100vh;
+        height: auto;
+    }
+
+    .layout {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto
+                minmax(600px, 1fr)
+                260px;
+        overflow: visible;
+    }
+
+    .left-panel {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .right-panel {
+        min-height: 250px;
+    }
+}
+
+@media (max-width: 650px) {
+    .topbar {
+        padding: 0 10px;
+    }
+
+    .title h1 {
+        font-size: 14px;
+    }
+
+    .controls button {
+        padding: 7px 8px;
+        font-size: 10px;
+    }
+
+    .layout {
+        padding: 6px;
+        gap: 6px;
+    }
+
+    .board {
+        grid-template-columns: 80px
+                minmax(180px, 1fr)
+                80px;
+        grid-template-rows: 95px
+                minmax(170px, 1fr)
+                95px;
+        padding: 7px;
+    }
+
+    .seat {
+        padding: 5px;
+    }
+
+    .seat-name .name {
+        font-size: 10px;
+    }
+
+    .count {
+        display: none;
+    }
+
+    .card {
+        width: 38px;
+        height: 54px;
+        padding: 4px;
+    }
+
+    .card .rank {
+        font-size: 11px;
+    }
+
+    .card .suit {
+        font-size: 16px;
+    }
+
+    .trick-grid {
+        width: 190px;
+        height: 150px;
+    }
+
+    .trick-slot {
+        width: 50px;
+        height: 50px;
+    }
+
+    .team-score {
+        display: none;
+    }
+
+    .left-panel {
+        grid-template-columns: 1fr;
+    }
+}
+
+.hidden {
+    display: none !important;
+}
+
+.match-modal {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,.68);
+    backdrop-filter: blur(4px);
+    z-index: 5000;
+}
+
+.match-modal.hidden {
+    display: none !important;
+}
+
+.match-window {
+    width: 360px;
+    max-width: calc(100vw - 30px);
+    padding: 28px 24px;
+    text-align: center;
+    background: linear-gradient(
+            180deg,
+            #17221f,
+            #101815
+        );
+    border: 1px solid rgba(216,180,90,.28);
+    border-radius: 16px;
+    box-shadow: 0 25px 70px rgba(0,0,0,.55),
+        0 0 0 1px rgba(255,255,255,.03);
+}
+
+.match-title {
+    margin-bottom: 14px;
+    color: #e4c76e;
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.match-winner {
+    margin-bottom: 10px;
+    color: #f2f5f3;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.match-score {
+    padding: 12px 0;
+    color: #ffffff;
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.match-buttons {
+    display: flex;
+    justify-content: center;
+    margin-top: 16px;
+}
+
+#backToTableBtn {
+    padding: 10px 18px;
+    border: 1px solid rgba(216,180,90,.38);
+    border-radius: 8px;
+    background: rgba(216,180,90,.12);
+    color: #e8cf83;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .15s ease,
+        transform .15s ease;
+}
+
+#backToTableBtn:hover {
+    background: rgba(216,180,90,.20);
+    transform: translateY(-1px);
+}
+
+.settings-modal {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0,0,0,.68);
+    backdrop-filter: blur(4px);
+    z-index: 4900;
+}
+
+.settings-modal.hidden {
+    display: none !important;
+}
+
+.settings-box {
+    width: 430px;
+    max-width: 100%;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+    padding: 22px;
+    border-radius: 14px;
+    background: linear-gradient(
+            180deg,
+            #17221f,
+            #101815
+        );
+    border: 1px solid rgba(255,255,255,.10);
+    box-shadow: 0 25px 70px rgba(0,0,0,.55);
+}
+
+.settings-box h2 {
+    margin: 0 0 20px;
+    color: #f0f3f1;
+    font-size: 18px;
+    font-weight: 800;
+    text-align: center;
+}
+
+.settings-section {
+    display: grid;
+    grid-template-columns: 145px 1fr;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255,255,255,.06);
+    text-align: left;
+}
+
+.settings-section > label {
+    color: #dce4e0;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.settings-section select,
+.settings-section input {
+    width: 100%;
+    height: 34px;
+    padding: 0 9px;
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 7px;
+    outline: none;
+    background: #0c1412;
+    color: #e8eeeb;
+    font-size: 11px;
+}
+
+.settings-section select:focus,
+.settings-section input:focus {
+    border-color: rgba(216,180,90,.45);
+    box-shadow: 0 0 0 2px rgba(216,180,90,.06);
+}
+
+.checkbox-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px 10px;
+    margin-top: 0;
+}
+
+.checkbox-group label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #cbd4d0;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.checkbox-group input[type="checkbox"] {
+    width: 15px;
+    height: 15px;
+    accent-color: #d8b45a;
+    cursor: pointer;
+}
+
+#minimumBidRow {
+    display: grid;
+    grid-template-columns: 145px 1fr;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+#minimumBidRow label {
+    color: #aebbb5;
+    font-size: 11px;
+}
+
+#closeSettingsBtn {
+    width: 100%;
+    height: 36px;
+    margin-top: 8px;
+    border: 1px solid rgba(255,255,255,.10);
+    border-radius: 7px;
+    background: #19231f;
+    color: #dce4e0;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+#closeSettingsBtn:hover {
+    background: #22302a;
+}
+
+@media (max-width: 600px) {
+    .settings-box {
+        width: 100%;
+        padding: 16px;
+    }
+
+    .settings-section {
+        grid-template-columns: 1fr;
+        gap: 6px;
+    }
+
+    #minimumBidRow {
+        grid-template-columns: 1fr;
+    }
+
+    .checkbox-group {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+.layout {
+    grid-template-columns: 240px minmax(850px, 1fr) 300px;
+    gap: 10px;
+}
+
+.game-panel {
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+}
+
+.board {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    grid-template-columns: 175px
+        minmax(700px, 1fr)
+        175px;
+    grid-template-rows: 145px
+        minmax(500px, 1fr)
+        145px;
+    gap: 8px;
+    padding: 10px;
+    min-height: 0;
+    background: radial-gradient(
+            ellipse at center,
+            #15513d 0%,
+            #103e30 50%,
+            #0b3025 100%
+        );
+    border-radius: 15px;
+    overflow: hidden;
+}
+
+.players {
+    display: contents !important;
+}
+
+.seat {
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 10px;
+    display: grid;
+    grid-template-rows: auto
+        1fr
+        auto;
+    gap: 6px;
+    background: linear-gradient(
+            180deg,
+            rgba(12,54,42,.96),
+            rgba(8,39,31,.96)
+        );
+    border: 1px solid rgba(255,255,255,.07);
+    border-radius: 10px;
+    box-shadow: inset 0 0 25px rgba(0,0,0,.12);
+}
+
+#seat1 {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    width: 100% !important;
+    height: 100% !important;
+}
+
+#seat4 {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    width: 100% !important;
+    height: 100% !important;
+}
+
+.played-area {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    min-width: 0;
+    min-height: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    background: radial-gradient(
+            ellipse at center,
+            rgba(20,88,65,.70),
+            rgba(8,43,33,.50)
+        );
+    border: 1px solid rgba(255,255,255,.05);
+    border-radius: 10px;
+}
+
+#seat2 {
+    grid-column: 3 !important;
+    grid-row: 2 !important;
+    width: 100% !important;
+    height: 100% !important;
+}
+
+#seat3 {
+    grid-column: 2 !important;
+    grid-row: 3 !important;
+    width: 100% !important;
+    height: 100% !important;
+}
+
+.seat-header {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 22px;
+    padding: 0 2px;
+}
+
+.seat-name .name {
+    font-size: 12px !important;
+    font-weight: 700;
+    color: #f0f5f2;
+    white-space: nowrap;
+}
+
+.count-area {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.count {
+    font-size: 10px !important;
+    color: #8fa69d;
+}
+
+#hand1,
+#hand3 {
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 4px 2px;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+#hand2,
+#hand4 {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-auto-rows: 58px;
+    align-content: center;
+    justify-items: center;
+    gap: 7px 5px;
+    padding: 4px;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.card {
+    width: 44px !important;
+    height: 58px !important;
+    flex: 0 0 44px;
+    border-radius: 8px;
+    padding: 6px 5px;
+    box-shadow: 0 4px 10px rgba(0,0,0,.25);
+}
+
+.card-back {
+    width: 44px !important;
+    height: 58px !important;
+    flex: 0 0 44px;
+    border-radius: 8px;
+}
+
+#seat1 .hand,
+#seat3 .hand {
+    justify-content: center;
+    align-items: center;
+}
+
+#seat2 .hand,
+#seat4 .hand {
+    justify-content: center;
+    align-content: center;
+}
+
+.seat-footer {
+    width: 100%;
+    min-height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 3px;
+}
+
+.team-info {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.team-score {
+    font-size: 11px !important;
+    color: #e4c76e;
+    white-space: nowrap;
+}
+
+.trick-grid {
+    width: 260px;
+    height: 210px;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-rows: 1fr 1fr 1fr;
+    gap: 8px;
+    align-items: center;
+    justify-items: center;
+}
+
+.trick-slot {
+    width: 64px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background: rgba(0,0,0,.10);
+    border: 1px solid rgba(255,255,255,.045);
+}
+
+.trick-grid .card {
+    width: 48px !important;
+    height: 64px !important;
+    flex: 0 0 48px;
+    padding: 5px;
+}
+
+.trick-grid .card-back {
+    width: 44px !important;
+    height: 58px !important;
+}
+
+.seat.current-turn {
+    border-color: rgba(216,180,90,.50);
+    box-shadow: inset 0 0 25px rgba(216,180,90,.07),
+        0 0 0 1px rgba(216,180,90,.08);
+}
+
+.board::before {
+    content: "";
+    position: absolute;
+    inset: 8px;
+    pointer-events: none;
+    border: 1px solid rgba(255,255,255,.045);
+    border-radius: 10px;
+}
+
+@media (max-width: 1400px) {
+    .layout {
+        grid-template-columns: 210px
+                minmax(760px, 1fr)
+                250px;
+    }
+
+    .board {
+        grid-template-columns: 155px
+                minmax(650px, 1fr)
+                155px;
+        grid-template-rows: 135px
+                minmax(470px, 1fr)
+                135px;
+    }
+
+    #hand1,
+        #hand3 {
+        gap: 5px;
+    }
+
+    .card,
+        .card-back {
+        width: 42px !important;
+    }
+}
+
+@media (max-width: 1100px) {
+    .layout {
+        grid-template-columns: 180px
+                minmax(680px, 1fr)
+                220px;
+    }
+
+    .board {
+        grid-template-columns: 135px
+                minmax(600px, 1fr)
+                135px;
+    }
+
+    #hand1,
+        #hand3 {
+        gap: 4px;
+    }
+}
+
+.board {
+    grid-template-columns: 205px
+        minmax(760px, 1fr)
+        205px;
+    grid-template-rows: 165px
+        minmax(500px, 1fr)
+        165px;
+    gap: 8px;
+    padding: 10px;
+}
+
+#seat1 {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    width: 100% !important;
+}
+
+#seat4 {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    width: 100% !important;
+}
+
+#seat2 {
+    grid-column: 3 !important;
+    grid-row: 2 !important;
+    width: 100% !important;
+}
+
+#seat3 {
+    grid-column: 2 !important;
+    grid-row: 3 !important;
+    width: 100% !important;
+}
+
+.seat {
+    padding: 12px;
+}
+
+#hand1,
+#hand3 {
+    gap: 8px;
+}
+
+#hand2,
+#hand4 {
+    column-gap: 8px;
+    row-gap: 8px;
+}
+
+#hand2,
+#hand4 {
+    display: grid;
+    grid-template-columns: repeat(3, 44px);
+    grid-auto-rows: 58px;
+    justify-content: center;
+    align-content: center;
+    column-gap: 3px;
+    row-gap: 4px;
+    padding: 2px;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+#hand2 .card,
+#hand4 .card {
+    width: 44px !important;
+    height: 58px !important;
+    margin: 0;
+}
+
+#hand2 .card-back,
+#hand4 .card-back {
+    width: 44px !important;
+    height: 58px !important;
+    margin: 0;
+}
+
+#hand1 .card,
+#hand2 .card,
+#hand3 .card,
+#hand4 .card {
+    position: relative;
+    overflow: hidden;
+}
+
+#hand1 .card .corner,
+#hand2 .card .corner,
+#hand3 .card .corner,
+#hand4 .card .corner {
+    position: absolute;
+    top: 3px;
+    left: 5px;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    line-height: .9;
+    transform: translateY(-1px);
+}
+
+#hand1 .card .rank,
+#hand2 .card .rank,
+#hand3 .card .rank,
+#hand4 .card .rank {
+    line-height: 1;
+    font-size: 14px;
+    margin: 0;
+}
+
+#hand1 .card .suit,
+#hand2 .card .suit,
+#hand3 .card .suit,
+#hand4 .card .suit {
+    position: absolute;
+    top: 25px;
+    left: 50%;
+    transform: translateX(-50%);
+    line-height: 1;
+    margin: 0;
+}
+
+#hand1 .card,
+#hand2 .card,
+#hand3 .card,
+#hand4 .card {
+    width: 44px !important;
+    height: 58px !important;
+    padding: 3px 4px !important;
+    overflow: hidden;
+    line-height: 1;
+}
+
+#hand1 .card .corner,
+#hand2 .card .corner,
+#hand3 .card .corner,
+#hand4 .card .corner {
+    gap: 0 !important;
+    line-height: .85 !important;
+    font-size: 9px !important;
+}
+
+#hand1 .card .rank,
+#hand2 .card .rank,
+#hand3 .card .rank,
+#hand4 .card .rank {
+    font-size: 22px !important;
+    line-height: .9 !important;
+}
+
+#hand1 .card .suit,
+#hand2 .card .suit,
+#hand3 .card .suit,
+#hand4 .card .suit {
+    font-size: 25px !important;
+    line-height: 1 !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.trick-grid .card .rank {
+    font-size: 22px !important;
+    line-height: .9 !important;
+}
+
+.trick-grid .card .suit {
+    font-size: 20px !important;
+    line-height: 1 !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.trick-grid .card .corner {
+    font-size: 18px !important;
+    line-height: .9 !important;
+}
+
+.trick-grid .card {
+    padding: 3px 4px !important;
+    overflow: visible !important;
+}
+
+#seat1 .seat-header {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    gap: 4px !important;
+}
+
+#seat1 .seat-name {
+    flex: 0 0 auto !important;
+    min-width: 0 !important;
+}
+
+#seat1 .count-area {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 4px !important;
+    flex: 0 0 auto !important;
+    min-width: 0 !important;
+    white-space: nowrap !important;
+}
+
+#seat1 .count {
+    white-space: nowrap !important;
+    font-size: 11px !important;
+    line-height: 1 !important;
+}
+
+#seat1 .claim-player-btn {
+    padding: 3px 6px !important;
+    font-size: 10px !important;
+    line-height: 1.1 !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+}
+
+#seat2 .seat-header,
+#seat4 .seat-header {
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 2px !important;
+}
+
+#seat2 .seat-name,
+#seat4 .seat-name {
+    width: 100% !important;
+    text-align: center !important;
+}
+
+#seat2 .count-area,
+#seat4 .count-area {
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 3px !important;
+    min-width: 0 !important;
+    white-space: nowrap !important;
+}
+
+#seat2 .count,
+#seat4 .count {
+    font-size: 9px !important;
+    white-space: nowrap !important;
+}
+
+#seat2 .claim-player-btn,
+#seat4 .claim-player-btn {
+    padding: 2px 5px !important;
+    font-size: 9px !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+    flex-shrink: 1 !important;
+}
+
+.seat .trick-stack {
+    display: none !important;
+}
+
+#dealInfo {
+    color: #ffffff !important;
+}
+
+#dealInfo > div {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    color: #ffffff !important;
+    background: rgba(25, 45, 37, .95) !important;
+    border: 1px solid rgba(216, 180, 90, .25) !important;
+    text-align: center !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    min-height: 34px !important;
+}
+
+#dealerInfo {
+    color: #ffffff !important;
+}
+
+#mandatoryInfo {
+    color: #ffffff !important;
+}
+
+#bidInfo {
+    color: #f0d477 !important;
+}
+
+#trumpInfo {
+    color: #ffe38a !important;
+    font-size: 14px !important;
+    font-weight: 900 !important;
+}
+
+#dealInfo > div {
+    overflow: visible !important;
+    white-space: nowrap !important;
+}
+
+#onlineHome {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: radial-gradient(
+            circle at center,
+            #174936 0%,
+            #0d3529 45%,
+            #08261d 100%
+        );
+    overflow: auto;
+}
+
+#onlineHome::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(
+            circle at center,
+            rgba(216,180,90,.05),
+            transparent 55%
+        );
+}
+
+#onlineHome .online-home-box {
+    position: relative;
+    width: min(410px, 92vw);
+    padding: 30px;
+    box-sizing: border-box;
+    background: linear-gradient(
+            180deg,
+            rgba(23,43,36,.98),
+            rgba(11,29,23,.98)
+        );
+    border: 1px solid rgba(216,180,90,.25);
+    border-radius: 15px;
+    box-shadow: 0 25px 70px rgba(0,0,0,.55),
+        0 0 0 1px rgba(255,255,255,.025),
+        inset 0 1px rgba(255,255,255,.045);
+    text-align: center;
+}
+
+#onlineHome .online-home-box::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 15%;
+    right: 15%;
+    height: 2px;
+    background: linear-gradient(
+            90deg,
+            transparent,
+            rgba(216,180,90,.65),
+            transparent
+        );
+    border-radius: 10px;
+}
+
+#onlineHome .online-logo {
+    width: 70px;
+    height: 70px;
+    margin: 0 auto 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 38px;
+    background: radial-gradient(
+            circle,
+            rgba(216,180,90,.16),
+            rgba(216,180,90,.04)
+        );
+    border: 1px solid rgba(216,180,90,.28);
+    border-radius: 50%;
+    box-shadow: 0 0 25px rgba(216,180,90,.07);
+}
+
+#onlineHome h1 {
+    margin: 5px 0 6px;
+    color: #f0d477;
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: .3px;
+}
+
+#onlineHome .online-subtitle {
+    margin: 0 0 26px;
+    color: #9eafa8;
+    font-size: 12px;
+    opacity: 1;
+}
+
+#onlineHome .online-name-group {
+    margin-bottom: 18px;
+    text-align: left;
+}
+
+#onlineHome .online-name-group label {
+    display: block;
+    margin-bottom: 7px;
+    color: #b9c8c2;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .2px;
+}
+
+#onlineHome .online-name-group input {
+    width: 100%;
+    height: 42px;
+    box-sizing: border-box;
+    padding: 0 13px;
+    background: #0a1d16;
+    color: #edf3f0;
+    border: 1px solid rgba(255,255,255,.11);
+    border-radius: 7px;
+    outline: none;
+    font-size: 13px;
+    transition: border-color .15s ease,
+        box-shadow .15s ease,
+        background .15s ease;
+}
+
+#onlineHome .online-name-group input::placeholder {
+    color: #71827b;
+}
+
+#onlineHome .online-name-group input:focus {
+    border-color: rgba(216,180,90,.55);
+    background: #0c2119;
+    box-shadow: 0 0 0 3px rgba(216,180,90,.07);
+}
+
+#onlineHome .online-home-btn {
+    width: 100%;
+    height: 43px;
+    padding: 0;
+    margin-top: 8px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .15px;
+    cursor: pointer;
+    transition: transform .15s ease,
+        filter .15s ease,
+        background .15s ease,
+        border-color .15s ease;
+    box-sizing: border-box;
+}
+
+#onlineHome .online-home-btn.create {
+    color: #f6e7ad;
+    background: linear-gradient(
+            180deg,
+            #806b32,
+            #665424
+        );
+    border: 1px solid rgba(235,205,119,.42);
+    box-shadow: inset 0 1px rgba(255,255,255,.08),
+        0 4px 12px rgba(0,0,0,.20);
+}
+
+#onlineHome .online-home-btn.create:hover {
+    filter: brightness(1.12);
+    transform: translateY(-1px);
+}
+
+#onlineHome .online-home-btn.join {
+    color: #d9e4df;
+    background: #182b24;
+    border: 1px solid rgba(255,255,255,.10);
+}
+
+#onlineHome .online-home-btn.join:hover {
+    background: #20362d;
+    border-color: rgba(216,180,90,.25);
+    transform: translateY(-1px);
+}
+
+#onlineHome .online-home-message {
+    min-height: 18px;
+    margin-top: 14px;
+    color: #d8b45a;
+    font-size: 11px;
+    line-height: 18px;
+}
+
+#onlineLobby {
+    position: fixed;
+    inset: 0;
+    z-index: 99998;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: radial-gradient(
+            circle at center,
+            #174936 0%,
+            #0d3529 45%,
+            #08261d 100%
+        );
+    overflow: auto;
+}
+
+.online-lobby-box {
+    position: relative;
+    width: min(520px, 92vw);
+    padding: 28px;
+    box-sizing: border-box;
+    background: linear-gradient(
+            180deg,
+            rgba(23,43,36,.98),
+            rgba(11,29,23,.98)
+        );
+    border: 1px solid rgba(216,180,90,.25);
+    border-radius: 15px;
+    box-shadow: 0 25px 70px rgba(0,0,0,.55),
+        inset 0 1px rgba(255,255,255,.04);
+    text-align: center;
+}
+
+.online-lobby-box::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 18%;
+    right: 18%;
+    height: 2px;
+    background: linear-gradient(
+            90deg,
+            transparent,
+            rgba(216,180,90,.65),
+            transparent
+        );
+}
+
+.online-lobby-box .online-logo {
+    width: 62px;
+    height: 62px;
+    margin: 0 auto 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 34px;
+    background: radial-gradient(
+            circle,
+            rgba(216,180,90,.15),
+            rgba(216,180,90,.03)
+        );
+    border: 1px solid rgba(216,180,90,.25);
+    border-radius: 50%;
+}
+
+.online-lobby-box h1 {
+    margin: 4px 0 20px;
+    color: #f0d477;
+    font-size: 22px;
+    font-weight: 800;
+}
+
+.lobby-room-code {
+    padding: 14px 15px;
+    margin-bottom: 13px;
+    background: #0a1d16;
+    border: 1px solid rgba(216,180,90,.18);
+    border-radius: 9px;
+    box-shadow: inset 0 1px rgba(255,255,255,.025);
+}
+
+.lobby-room-code span {
+    display: block;
+    margin-bottom: 5px;
+    color: #7f938a;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .8px;
+    text-transform: uppercase;
+}
+
+.lobby-room-code strong {
+    display: block;
+    color: #f1d477;
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: 6px;
+    line-height: 1;
+}
+
+.lobby-status {
+    margin-bottom: 15px;
+    color: #aebdb7;
+    font-size: 11px;
+    opacity: 1;
+}
+
+.lobby-seats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+}
+
+.lobby-seat {
+    position: relative;
+    min-height: 58px;
+    padding: 10px 12px;
+    box-sizing: border-box;
+    background: linear-gradient(
+            180deg,
+            rgba(30,53,44,.95),
+            rgba(18,37,30,.95)
+        );
+    border: 1px solid rgba(255,255,255,.07);
+    border-radius: 8px;
+    text-align: left;
+    transition: border-color .15s ease,
+        background .15s ease;
+}
+
+.lobby-seat::before {
+    content: "";
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    top: 0;
+    height: 1px;
+    background: rgba(216,180,90,.14);
+}
+
+.lobby-seat span {
+    display: block;
+    color: #7f938a;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+}
+
+.lobby-seat strong {
+    display: block;
+    margin-top: 5px;
+    color: #e4ece8;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.lobby-seat:has(strong:not(:empty)) {
+    border-color: rgba(255,255,255,.10);
+}
+
+.lobby-player-count {
+    margin-top: 15px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255,255,255,.06);
+    color: #d8c174;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+@media (max-width: 600px) {
+    #onlineHome .online-home-box,
+        .online-lobby-box {
+        padding: 22px 18px;
+    }
+
+    #onlineHome .online-logo {
+        width: 60px;
+        height: 60px;
+        font-size: 32px;
+    }
+
+    .online-lobby-box .online-logo {
+        width: 54px;
+        height: 54px;
+        font-size: 30px;
+    }
+
+    .lobby-room-code strong {
+        font-size: 24px;
+        letter-spacing: 4px;
+    }
+
+    .lobby-seats {
+        gap: 5px;
+    }
+
+    .lobby-seat {
+        padding: 9px;
+    }
+}
+
+#dealInfo > div {
+    text-align: left !important;
+    justify-content: flex-start !important;
+    flex: 0 0 auto !important;
+}
+
+/* 
+#tableDialog .dialog-buttons:has(button:nth-child(4)):not(:has(button:nth-child(5))) {
+    display: flex !important;
+    flex-wrap: wrap !important;
+}
+
+#tableDialog .dialog-buttons:has(button:nth-child(4)):not(:has(button:nth-child(5))) button:nth-child(1) {
+    order: 2 !important;
+}
+
+#tableDialog .dialog-buttons:has(button:nth-child(4)):not(:has(button:nth-child(5))) button:nth-child(2) {
+    order: 1 !important;
+}
+
+#tableDialog .dialog-buttons:has(button:nth-child(4)):not(:has(button:nth-child(5))) button:nth-child(3) {
+    order: 3 !important;
+}
+
+#tableDialog .dialog-buttons:has(button:nth-child(4)):not(:has(button:nth-child(5))) button:nth-child(4) {
+    order: 4 !important;
+} 
+*/
+
+#hand2,
+#hand4 {
+    display: grid !important;
+    grid-template-columns: repeat(4, 44px) !important;
+    grid-auto-rows: 58px !important;
+    justify-content: center !important;
+    align-content: center !important;
+    column-gap: 2px !important;
+    row-gap: 5px !important;
+    padding: 2px !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+}
+
+#hand2 .card,
+#hand4 .card {
+    width: 44px !important;
+    height: 58px !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+}
+
+#hand2 .card-back,
+#hand4 .card-back {
+    width: 44px !important;
+    height: 58px !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+}
+
+#hand2 .card .rank,
+#hand4 .card .rank {
+    font-size: 22px !important;
+    line-height: .9 !important;
+}
+
+#hand2 .card .suit,
+#hand4 .card .suit {
+    font-size: 25px !important;
+    line-height: 1 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+/* =========================================================
+   OYUNCU KART SAYISINI GİZLE
+   Kuzey / Doğu / Güney / Batı
+   ========================================================= */
+
+#count1,
+#count2,
+#count3,
+#count4 {
+    display: none !important;
+}
+
+
+/* =========================================================
+   CLAIM BUTONU - DAHA BELİRGİN
+   ========================================================= */
+
+#claimBtn {
+    position: relative !important;
+
+    min-width: 120px !important;
+    min-height: 42px !important;
+
+    padding: 9px 18px !important;
+
+    border-radius: 8px !important;
+
+    border: 1px solid #e4c66b !important;
+
+    background:
+        linear-gradient(
+            180deg,
+            #9b7b2f 0%,
+            #765d20 100%
+        ) !important;
+
+    color: #fff4c7 !important;
+
+    font-size: 14px !important;
+    font-weight: 900 !important;
+
+    letter-spacing: .5px !important;
+
+    text-shadow:
+        0 1px 2px rgba(0,0,0,.55) !important;
+
+    box-shadow:
+        0 3px 12px rgba(0,0,0,.35),
+        0 0 12px rgba(216,180,90,.18),
+        inset 0 1px rgba(255,255,255,.18) !important;
+
+    cursor: pointer !important;
+
+    transition:
+        transform .12s ease,
+        filter .12s ease,
+        box-shadow .12s ease !important;
+}
+
+
+/* Hover */
+
+#claimBtn:hover {
+    filter: brightness(1.15) !important;
+
+    transform: translateY(-1px) !important;
+
+    box-shadow:
+        0 5px 16px rgba(0,0,0,.40),
+        0 0 18px rgba(216,180,90,.28),
+        inset 0 1px rgba(255,255,255,.22) !important;
+}
+
+
+/* Basınca */
+
+#claimBtn:active {
+    transform: translateY(1px) scale(.98) !important;
+}
+
+.trick-slot .card.small {
+    width: 50px !important;
+    height: 72px !important;
+}
+
+.lobby-player-name {
+    display: block;
+    font-weight: 700;
+}
+
+.lobby-player-status {
+    display: block;
+    margin-top: 4px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.lobby-player-status.connected {
+    opacity: 1;
+}
+
+.lobby-player-status.disconnected {
+    opacity: 0.75;
+}
+
+.lobby-player-status.empty {
+    opacity: 0.55;
+}
+
+
+/* =========================================================
+   EŞLİ BATAK - ONLINE ANA GİRİŞ
+   ========================================================= */
+
+#onlineHome {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background:
+        radial-gradient(
+            circle at 50% 35%,
+            rgba(45, 120, 45, .10),
+            transparent 45%
+        ),
+        linear-gradient(
+            135deg,
+            #080d10 0%,
+            #0d1418 50%,
+            #080d10 100%
+        );
+
+    color: #f1f3f2;
+}
+
+
+/* =========================================================
+   ANA KUTU
+   ========================================================= */
+
+#onlineHome .online-home-box {
+    width: min(460px, 90vw);
+
+    padding: 38px 42px 40px;
+
+    box-sizing: border-box;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(25, 34, 38, .98),
+            rgba(12, 20, 23, .98)
+        );
+
+    border: 1px solid rgba(255,255,255,.08);
+
+    border-radius: 18px;
+
+    box-shadow:
+        0 25px 70px rgba(0,0,0,.65),
+        inset 0 1px 0 rgba(255,255,255,.04);
+
+    text-align: center;
+
+    position: relative;
+    overflow: hidden;
+}
+
+
+/* Üstte hafif yeşil çizgi */
+
+#onlineHome .online-home-box::before {
+    content: "";
+
+    position: absolute;
+
+    top: 0;
+    left: 12%;
+    right: 12%;
+
+    height: 2px;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        #39b54a,
+        transparent
+    );
+
+    opacity: .9;
+}
+
+
+/* =========================================================
+   EŞLİ BATAK - KAHVEHANE LOGOSU
+   ========================================================= */
+
+#onlineHome .online-brand {
+    position: relative;
+
+    width: 180px;
+    height: 105px;
+
+    margin: 0 auto 12px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+
+/* =========================================================
+   KARTLAR
+   ========================================================= */
+
+#onlineHome .brand-cards {
+    position: relative;
+
+    width: 115px;
+    height: 90px;
+}
+
+
+/* Ortak kart */
+
+#onlineHome .brand-card {
+    position: absolute;
+
+    width: 48px;
+    height: 68px;
+
+    background: #f5f5f2;
+
+    border-radius: 5px;
+
+    border: 1px solid rgba(0,0,0,.15);
+
+    box-shadow:
+        0 7px 15px rgba(0,0,0,.45);
+
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 5px 4px;
+
+    box-sizing: border-box;
+
+    font-family: Arial, sans-serif;
+
+    z-index: 2;
+}
+
+
+/* Kart üzerindeki A */
+
+#onlineHome .brand-card span {
+    align-self: flex-start;
+
+    font-size: 17px;
+
+    line-height: 1;
+
+    font-weight: 900;
+}
+
+
+/* Kart üzerindeki sembol */
+
+#onlineHome .brand-card strong {
+    font-size: 27px;
+
+    line-height: 1;
+
+    margin-bottom: 4px;
+}
+
+
+/* Maça */
+
+#onlineHome .brand-card.card-1 {
+    left: 5px;
+    top: 12px;
+
+    transform: rotate(-17deg);
+
+    color: #202426;
+
+    z-index: 1;
+}
+
+
+/* Kupa */
+
+#onlineHome .brand-card.card-2 {
+    left: 34px;
+    top: 3px;
+
+    transform: rotate(-2deg);
+
+    color: #c52f32;
+
+    z-index: 3;
+}
+
+
+/* Karo */
+
+#onlineHome .brand-card.card-3 {
+    left: 63px;
+    top: 10px;
+
+    transform: rotate(14deg);
+
+    color: #d85a32;
+
+    z-index: 2;
+}
+
+
+/* =========================================================
+   KAHVE FİNCANI
+   ========================================================= */
+
+#onlineHome .brand-coffee {
+    position: absolute;
+
+    right: 3px;
+    bottom: 8px;
+
+    width: 58px;
+    height: 58px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 48px;
+
+    filter:
+        drop-shadow(0 7px 8px rgba(0,0,0,.45));
+
+    z-index: 5;
+}
+
+
+/* =========================================================
+   BAŞLIK
+   ========================================================= */
+
+#onlineHome h1 {
+    margin: 3px 0 0;
+
+    font-size: 30px;
+
+    line-height: 1.1;
+
+    font-weight: 800;
+
+    letter-spacing: .2px;
+
+    color: #f5f5f3;
+}
+
+
+/* Online Kahvehane */
+
+#onlineHome .online-subtitle {
+    margin: 6px 0 30px;
+
+    font-size: 15px;
+
+    color: #aeb5b6;
+
+    letter-spacing: .4px;
+}
+
+
+/* =========================================================
+   KULLANICI ADI
+   ========================================================= */
+
+#onlineHome .online-name-group {
+    text-align: left;
+
+    margin-bottom: 18px;
+}
+
+#onlineHome .online-name-group label {
+    display: block;
+
+    margin-bottom: 8px;
+
+    font-size: 13px;
+
+    font-weight: 700;
+
+    color: #cbd0d1;
+}
+
+
+#onlineHome .online-name-group input {
+    width: 100%;
+
+    height: 48px;
+
+    box-sizing: border-box;
+
+    padding: 0 15px;
+
+    border-radius: 9px;
+
+    border: 1px solid #303b3f;
+
+    outline: none;
+
+    background: #10181b;
+
+    color: #f4f4f2;
+
+    font-size: 15px;
+
+    transition:
+        border-color .2s ease,
+        box-shadow .2s ease,
+        background .2s ease;
+}
+
+
+#onlineHome .online-name-group input::placeholder {
+    color: #687376;
+}
+
+
+#onlineHome .online-name-group input:focus {
+    border-color: #3fae45;
+
+    background: #121c1f;
+
+    box-shadow:
+        0 0 0 3px rgba(57,181,74,.12);
+}
+
+
+/* =========================================================
+   BUTONLAR
+   ========================================================= */
+
+#onlineHome .online-home-btn {
+    width: 100%;
+
+    min-height: 50px;
+
+    box-sizing: border-box;
+
+    margin-top: 10px;
+
+    border: 0;
+
+    border-radius: 8px;
+
+    font-size: 15px;
+
+    font-weight: 800;
+
+    letter-spacing: .2px;
+
+    cursor: pointer;
+
+    transition:
+        transform .15s ease,
+        filter .15s ease,
+        box-shadow .15s ease;
+
+    box-shadow:
+        0 5px 15px rgba(0,0,0,.25);
+}
+
+
+/* Masa oluştur */
+
+#onlineHome .online-home-btn.create {
+    background:
+        linear-gradient(
+            180deg,
+            #55b83d,
+            #32952e
+        );
+
+    color: white;
+
+    border: 1px solid rgba(120,220,90,.25);
+
+    box-shadow:
+        0 7px 18px rgba(43,145,42,.22);
+}
+
+
+/* Masaya katıl */
+
+#onlineHome .online-home-btn.join {
+    background:
+        linear-gradient(
+            180deg,
+            #252f33,
+            #1b2427
+        );
+
+    color: #e2e5e4;
+
+    border: 1px solid #364145;
+}
+
+
+/* Hover */
+
+#onlineHome .online-home-btn:hover {
+    filter: brightness(1.08);
+
+    transform: translateY(-1px);
+}
+
+
+/* Tıklama */
+
+#onlineHome .online-home-btn:active {
+    transform: translateY(1px);
+
+    filter: brightness(.96);
+}
+
+
+/* =========================================================
+   MESAJ
+   ========================================================= */
+
+#onlineHome .online-home-message {
+    min-height: 20px;
+
+    margin-top: 15px;
+
+    font-size: 13px;
+
+    color: #9da6a8;
+}
+
+
+/* =========================================================
+   MOBİL
+   ========================================================= */
+
+@media (max-width: 600px) {
+
+    #onlineHome .online-home-box {
+        width: calc(100vw - 28px);
+
+        padding: 30px 25px 32px;
+
+        border-radius: 15px;
+    }
+
+    #onlineHome h1 {
+        font-size: 26px;
+    }
+
+    #onlineHome .online-subtitle {
+        margin-bottom: 24px;
+    }
+
+}
+
+
+/* ===== CSS BÖLÜMÜ BİTİŞ ===== */
+
+
+/* ===== HTML BÖLÜMÜ BAŞLANGIÇ ===== */
+  </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+<!-- ================= ONLINE ANA GİRİŞ ================= -->
+<div id="onlineHome" class="online-home">
+
+    <div class="online-home-box">
+
+<div class="online-brand">
+
+    <div class="brand-cards">
+        <div class="brand-card card-1">
+            <span>A</span>
+            <strong>♠</strong>
+        </div>
+
+        <div class="brand-card card-2">
+            <span>A</span>
+            <strong>♥</strong>
+        </div>
+
+    </div>
+
+    <div class="brand-coffee">
+        ☕
+    </div>
+
+</div>
+
+<h1>EŞLİ BATAK</h1>
+
+<p class="online-subtitle">
+    Online Kahvehane
+</p>
+
+        <div class="online-name-group">
+            <label for="onlineNameInput">
+                Kullanıcı Adı
+            </label>
+
+            <input
+                id="onlineNameInput"
+                type="text"
+                maxlength="20"
+                placeholder="Kullanıcı adını gir"
+                autocomplete="off"
+            >
+        </div>
+
+        <button
+            id="createRoomHomeBtn"
+            class="online-home-btn create">
+            🏠 Masa Oluştur
+        </button>
+
+        <button
+            id="joinRoomHomeBtn"
+            class="online-home-btn join">
+            🚪 Masaya Katıl
+        </button>
+
+        <div
+            id="onlineHomeMessage"
+            class="online-home-message">
+        </div>
+
+    </div>
+
+</div>
+<!-- ================= ONLINE ANA GİRİŞ SON ================= -->
+
+<!-- ================= LOBİ ================= -->
+
+<div id="onlineLobby" class="online-lobby" style="display:none;">
+
+    <div class="online-lobby-box">
+
+        <div class="online-logo">
+            🃏
+        </div>
+
+        <h1>Batak Masası</h1>
+
+        <div class="lobby-room-code">
+            <span>Masa Kodu</span>
+            <strong id="lobbyRoomCode">------</strong>
+        </div>
+
+        <div class="lobby-status" id="lobbyStatus">
+            Masa bekleniyor...
+        </div>
+
+        <div class="lobby-seats">
+
+            <div class="lobby-seat">
+                <span>Güney</span>
+                <strong id="lobbySeat0">Bekleniyor</strong>
+            </div>
+
+            <div class="lobby-seat">
+                <span>Doğu</span>
+                <strong id="lobbySeat1">Bekleniyor</strong>
+            </div>
+
+            <div class="lobby-seat">
+                <span>Kuzey</span>
+                <strong id="lobbySeat2">Bekleniyor</strong>
+            </div>
+
+            <div class="lobby-seat">
+                <span>Batı</span>
+                <strong id="lobbySeat3">Bekleniyor</strong>
+            </div>
+
+<div class="lobby-actions">
+    <button id="lobbyStartGameBtn" class="success">
+        🟢 Oyunu Başlat
+    </button>
+</div>
+
+        </div>
+
+        <div class="lobby-player-count" id="lobbyPlayerCount">
+            1 / 4 Oyuncu
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ================= LOBİ SON ================= -->
+
+
+<div id="app">
+
+<div class="app">
+  <div class="topbar">
+    <div class="title">
+  <h1>Online Eşli Batak</h1>
+</div>
+
+    <div class="controls">
+      <button id="settingsBtn">⚙️ Ayarlar</button>
+      <button id="startMatchBtn" class="success">🟢 Oyunu Başlat</button>
+    </div>
+
+
+  </div>
+
+<div class="layout">
+
+    <!-- ===== SOL PANEL BAŞLANGIÇ ===== -->
+    <div class="left-panel">
+
+<div id="dealInfo" class="deal-info">
+    <div id="dealerInfo">Dağıtan : -</div>
+    <div id="mandatoryInfo">Mecburcu : -</div>
+    <div id="bidInfo">İhale: -</div>
+    <div id="trumpInfo">Koz: -</div>
+</div>
+
+<!-- ===== SKOR TABLOSU BAŞLANGIÇ ===== -->
+<div class="score-board">
+    <div class="score-target"><span id="targetScore"></span>'de Biter</div>
+    <div class="score-table-wrap">
+        <table class="score-table">
+            <thead><tr><th></th><th>K-G</th><th>D-B</th></tr></thead>
+            <tbody id="scoreTableBody"></tbody>
+        </table>
+    </div>
+</div>
+<!-- ===== SKOR TABLOSU BİTİŞ ===== -->
+
+ </div>
+ <!-- ===== SOL PANEL BİTİŞ ===== -->
+
+
+    <!-- ===== OYUN PANELİ BAŞLANGIÇ ===== -->
+    <div class="game-panel">
+      <div class="board">
+        <div class="seat" id="seat1">
+          <div class="seat-header">
+            <div class="seat-name">
+              <div class="name" id="name1">Kuzey</div>
+            </div>
+            <div class="count-area">
+    <div class="count" id="count1">13 kart</div>
+    <div id="claimSlot1"></div>
+</div>
+          </div>
+
+    <div class="hand" id="hand1"></div>
+
+    <div class="seat-footer">
+    <div class="mini" id="seatMeta1"></div>
+    <div class="team-info">
+    <div class="team-score" id="teamScoreA">Kuzey & Güney: 0</div>
+    <div class="trick-stack" id="trickStack1"></div>
+    </div>
+    </div>
+    </div>
+
+        <div class="players">
+          <div class="seat" id="seat4">
+            <div class="seat-header">
+              <div class="seat-name">
+                <div class="name" id="name4">Batı</div>
+              </div>
+              <div class="count-area">
+    <div class="count" id="count4">13 kart</div>
+    <div id="claimSlot4"></div>
+</div>
+            </div>
+            <div class="hand" id="hand4"></div>
+
+
+       <div class="seat-footer">
+       <div class="mini" id="seatMeta4"></div>
+       <div class="team-info">
+       <div class="team-score" id="teamScoreB">Doğu & Batı: 0</div>
+       <div class="trick-stack" id="trickStack4"></div>
+       </div>
+       </div>
+       </div>
+
+<div class="played-area">
+    <div class="trick-grid" id="trickGrid"></div>
+    <div id="tableDialog" class="table-dialog hidden">
+        <div class="dialog-box">
+            <div class="dialog-title" id="tableDialogTitle"></div>
+            <div class="dialog-player" id="tableDialogPlayer"></div>
+            <div class="dialog-buttons" id="tableDialogButtons"></div>
+        </div>
+    </div>
+</div>
+
+          <div class="seat" id="seat2">
+            <div class="seat-header">
+              <div class="seat-name">
+                <div class="name" id="name2">Doğu</div>
+              </div>
+              <div class="count-area">
+    <div class="count" id="count2">13 kart</div>
+    <div id="claimSlot2"></div>
+</div>
+            </div>
+            <div class="hand" id="hand2"></div>
+
+       <div class="seat-footer">
+       <div class="mini" id="seatMeta2"></div>
+       <div class="team-info">
+       <div class="team-score" id="teamScoreB2">Doğu & Batı: 0</div>
+       <div class="trick-stack" id="trickStack2"></div>
+       </div>
+       </div>
+       </div>
+       </div>
+
+        <div class="seat" id="seat3">
+          <div class="seat-header">
+            <div class="seat-name">
+              <div class="name" id="name3">Güney</div>
+            </div>
+            <div class="count-area">
+    <div class="count" id="count3">13 kart</div>
+    <div id="claimSlot3"></div>
+</div>
+          </div>
+          <div class="hand" id="hand3"></div>
+
+
+       <div class="seat-footer">
+       <div class="team-info">
+       <div class="mini" id="seatMeta3"></div>
+       <div class="team-score" id="teamScoreA2">Kuzey & Güney: 0</div>
+       <div class="trick-stack" id="trickStack3"></div>
+       </div>
+       </div>
+       </div>
+       </div>
+       </div>
+
+<!-- ===== SAĞ PANEL BAŞLANGIÇ ===== -->
+<div id="rightPanel" class="right-panel">
+    <div id="chatPanel">
+        <div id="chatHeader">💬 Masa Sohbeti</div>
+<div id="chatMessages">
+    <div id="chatSpacer"></div>
+    <div id="chatList"></div>
+</div>
+        <div id="chatInputArea">
+            <input id="chatInput" type="text" placeholder="Mesaj yaz...">
+            <button id="chatSendBtn">Gönder</button>
+        </div>
+    </div>
+</div>
+<!-- ===== SAĞ PANEL BİTİŞ ===== -->
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== HTML BÖLÜMÜ BİTİŞ ===== */
+
+(() => {
+
+
+/* =======================================================
+   CONSTANTS
+======================================================= */
+const SUITS = ["H", "S", "D", "C"];
+const SUIT_SYMBOL = { S: "♠", H: "♥", D: "♦", C: "♣" };
+const SUIT_NAME = { S: "Maça", H: "Kupa", D: "Karo", C: "Sinek" };
+const RANKS = ["2","3","4","5","6","7","8","9","10","J","Q","K","A"];
+const RANK_VALUE = Object.fromEntries(RANKS.map((r, i) => [r, i + 2]));
+const PLAYER_POSITIONS = ["Kuzey", "Doğu", "Güney", "Batı"]; // 0,1,2,3
+
+const TEAM_OF = (i) => (i % 2 === 0 ? "A" : "B");
+const STORAGE_KEY = "batak_egitim_masalari_v1";
+
+
+/* =======================================================
+   UTILITIES
+======================================================= */
+
+const el = (id) => document.getElementById(id);
+
+
+/* =======================================================
+   APPLICATION STATE
+======================================================= */
+
+const state={
+
+
+playerName: "",
+playerId: "",
+
+roomId: null,
+roomCode: null,
+roomStatus: "idle",
+roomHostPlayerId: null,
+
+roomSouthPlayerId: null,
+roomEastPlayerId: null,
+roomNorthPlayerId: null,
+roomWestPlayerId: null,
+
+roomSouthPlayerName: null,
+roomEastPlayerName: null,
+roomNorthPlayerName: null,
+roomWestPlayerName: null,
+
+roomPresence: {},
+
+playSevenDialog: false,
+partnerHandOpen: false,
+viewSeat:null,
+onlineMode:false,
+localPlayer:null,
+claimActive: false,
+claimYesCount: 0,
+claimVotes: {
+    0: null,
+    1: null,
+    2: null,
+    3: null
+},
+
+gameViewReady:false,
+
+aiBidPlayers:[
+false, // Kuzey
+true,  // Doğu
+false, // Güney
+false  // Batı
+],
+
+trickStacks:[0,0,0,0],
+
+match:{
+running:false,
+autoMode:false,
+status:"idle"
+},
+
+partners:[2,3,0,1],
+leftPlayers:[3,0,1,2],
+rightPlayers:[1,2,3,0],
+
+bidRound:0,
+
+// İleride kaldırılabilir
+mandatoryPlayer:null,
+
+currentDealer:null,
+mandatoryRule:"maker",
+minimumBid:8,
+
+claimUsed:false,
+claimMode:"classic",
+
+dealPattern:"4-3-3-3",
+dealNo:0,
+dealer:null,
+deckSeed:null,
+
+cardBackTheme:"blue",
+
+hands:[[],[],[],[]],
+
+selectedTrump:"",
+leader:0,
+contractInfo:"",
+
+currentTurn:0,
+currentTrick:[],
+completedTricks:[],
+
+history:[],
+redo:[],
+chat:[],
+
+trickAnimating:false,
+
+matchTarget:61,
+extraDeal:false,
+phase:"distribution",
+winnerOfLastTrick:null,
+
+scores:{A:0,B:0},
+matchScore:{A:0,B:0},
+scoreHistory:[],
+
+bidStarter:null,
+
+bid:{
+    currentBid:null,
+    winner:null,
+    currentPlayer:null,
+
+    passed:[false,false,false,false],
+    activePlayers:[true,true,true,true],
+    hasBid:[false,false,false,false],
+
+    bids:[null,null,null,null],
+    bidHistory:[],
+
+    passCount:0,
+    forcedSeven: false,
+    finished: false
+}
+
+};
+
+window.state = state;
+
+const SETTINGS_BINDINGS = [
+    ["matchTargetSelect", "matchTarget"],
+    ["mandatoryRuleSelect", "mandatoryRule"],
+    ["minimumBidSelect","minimumBid"],
+    ["cardBackSelect", "cardBackTheme"],
+    ["dealPatternSelect", "dealPattern"],
+];
+
+const AI_BID_CHECKBOXES = [
+    "aiBidNorth",
+    "aiBidEast",
+    "aiBidSouth",
+    "aiBidWest"
+];
+
+
+
+/* =======================================================
+   UI REFERENCES
+======================================================= */
+ const ui = {
+    teamScoreA: el("teamScoreA"),
+    teamScoreB: el("teamScoreB"),
+    teamScoreA2: el("teamScoreA2"),
+    teamScoreB2: el("teamScoreB2"),
+    winnerText: el("winnerText"),
+    savedList: el("savedList"),
+    trickGrid: el("trickGrid"),
+    toast: el("toast")
+};
+
+/* =======================================================
+   Ayarları Kaydetme F5
+======================================================= */
+function bindSettingsControls(){
+
+    SETTINGS_BINDINGS.forEach(([id,key])=>{
+
+        const control = el(id);
+
+        if(!control) return;
+
+        control.value = String(state[key]);
+
+control.onchange = e=>{
+
+    if(key === "matchTarget" || key === "minimumBid"){
+    state[key] = Number(e.target.value);
+}else{
+    state[key] = e.target.value;
+}
+
+    if(key === "mandatoryRule"){
+        updateMandatorySettings();
+    }
+
+    saveAppData();
+
+};
+
+    });
+
+}
+
+/* =======================================================
+   Mecburcu Yok BAŞLANGIÇ
+======================================================= */
+function updateMandatorySettings(){
+
+    el("minimumBidRow").style.display =
+        state.mandatoryRule === "none"
+            ? ""
+            : "none";
+
+}
+/* =======================================================
+   Mecburcu Yok  BİTİŞ
+======================================================= */
+
+
+
+
+function bindAIBidControls(){
+
+    AI_BID_CHECKBOXES.forEach((id,index)=>{
+
+        const chk = el(id);
+
+        if(!chk) return;
+
+        chk.checked = !!state.aiBidPlayers[index];
+
+        chk.onchange = e=>{
+
+            state.aiBidPlayers[index] =
+                e.target.checked;
+
+            saveAppData();
+
+        };
+
+    });
+
+}
+
+/* =======================================================
+   INITIALIZATION
+======================================================= */
+
+  function init() {
+   
+    loadPlayerData();
+    loadAppData();
+    bindSettingsControls();
+    updateMandatorySettings();
+    bindAIBidControls();
+    setupButtons();
+    bindChat();
+    state.initialSnapshot = cloneState();
+
+    render();
+}
+
+function createPlayerId(){
+
+    return (
+        "p_" +
+        Date.now().toString(36) +
+        "_" +
+        Math.random().toString(36).substring(2, 10)
+    );
+
+}
+
+/* =======================================================
+   KULLANICI ADI
+======================================================= */
+function setPlayerName(name){
+
+    name = String(name).trim();
+
+    if(!name){
+        return false;
+    }
+
+    state.playerName = name;
+
+    if(!state.playerId){
+        state.playerId = createPlayerId();
+    }
+
+    localStorage.setItem(
+        "batak_player_data",
+        JSON.stringify({
+            playerName: state.playerName,
+            playerId: state.playerId
+        })
+    );
+
+    return true;
+
+}
+
+
+function loadPlayerData(){
+
+    const saved =
+        localStorage.getItem("batak_player_data");
+
+    if(!saved)
+        return;
+
+    try{
+
+        const data =
+            JSON.parse(saved);
+
+        state.playerName =
+            data.playerName || "";
+
+        state.playerId =
+            data.playerId || "";
+
+    }catch(error){
+
+        console.warn(
+            "Oyuncu bilgisi yüklenemedi.",
+            error
+        );
+
+    }
+
+}
+
+
+window.createPlayerId = createPlayerId;
+window.setPlayerName = setPlayerName;
+window.loadPlayerData = loadPlayerData;
+
+
+
+/* =======================================================
+SUPABASE URL
+======================================================= */
+
+const SUPABASE_URL = "https://lhgqedtxvtwmbayigape.supabase.co";
+
+const SUPABASE_PUBLISHABLE_KEY =
+"sb_publishable_ek7rmcdf8x3cBN9wdOnc4A_MTI-sn5T";
+
+const supabaseClient =
+window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+);
+
+window.supabaseClient = supabaseClient;
+
+
+
+async function createRoom() {
+
+    if (!state.playerId) {
+        showToast("Önce kullanıcı adı belirlemelisin.");
+        return null;
+    }
+
+    if (!state.playerName) {
+        showToast("Önce kullanıcı adı belirlemelisin.");
+        return null;
+    }
+
+    const roomCode =
+        Math.random()
+            .toString(36)
+            .substring(2, 8)
+            .toUpperCase();
+
+
+    const {
+        data,
+        error
+    } = await supabaseClient
+        .from("rooms")
+        .insert({
+
+            room_code: roomCode,
+
+            host_player_id:
+                state.playerId,
+
+            // ==========================================
+            // HOST = KUZEY = SEAT 0
+            // ==========================================
+
+            north_player_id:
+                state.playerId,
+
+            north_player_name:
+                state.playerName,
+
+            status:
+                "waiting"
+
+        })
+        .select()
+        .single();
+
+
+    if (error) {
+
+        console.error(
+            "ROOM CREATE ERROR:",
+            error
+        );
+
+        showToast(
+            "Masa oluşturulamadı."
+        );
+
+        return null;
+    }
+
+
+    // ==========================================
+    // ROOM STATE
+    // ==========================================
+
+    state.roomId =
+        data.id;
+
+    state.roomCode =
+        data.room_code;
+
+    state.roomStatus =
+        data.status;
+
+
+    // ==========================================
+    // HOST'UN KOLTUĞU
+    //
+    // 0 = Kuzey
+    // 1 = Doğu
+    // 2 = Güney
+    // 3 = Batı
+    // ==========================================
+
+    state.localPlayer = 0;
+    state.viewSeat = 0;
+
+
+    console.log(
+        "ROOM CREATED:",
+        data
+    );
+
+    console.log(
+        "HOST SEAT:",
+        {
+            playerId: state.playerId,
+            playerName: state.playerName,
+            seat: 0,
+            position: "Kuzey"
+        }
+    );
+
+
+    // Room state'i güncelle
+    updateRoomState(
+        data
+    );
+
+
+    // Lobiyi aç
+    openOnlineLobby();
+
+
+    showToast(
+        `Masa oluşturuldu: ${data.room_code}`
+    );
+
+
+    return data;
+}
+
+window.createRoom = createRoom;
+
+async function joinRoom(roomCode) {
+
+    if (!state.playerId) {
+        showToast("Önce kullanıcı adını belirlemelisin.");
+        return null;
+    }
+
+    if (!state.playerName) {
+        showToast("Önce kullanıcı adını belirlemelisin.");
+        return null;
+    }
+
+    roomCode = String(roomCode || "")
+        .trim()
+        .toUpperCase();
+
+    if (!roomCode) {
+        showToast("Masa kodunu gir.");
+        return null;
+    }
+
+
+    // ==================================================
+    // 1. MASAYI BUL
+    // ==================================================
+
+    const {
+        data: room,
+        error: findError
+    } = await supabaseClient
+        .from("rooms")
+        .select("*")
+        .eq("room_code", roomCode)
+        .single();
+
+    if (findError || !room) {
+
+        console.error(
+            "ROOM FIND ERROR:",
+            findError
+        );
+
+        showToast("Masa bulunamadı.");
+
+        return null;
+    }
+
+    console.log(
+        "ROOM FOUND:",
+        room
+    );
+
+
+    // ==================================================
+    // 2. KOLTUKLARI KONTROL ET
+    //
+    // 0 = KUZEY
+    // 1 = DOĞU
+    // 2 = GÜNEY
+    // 3 = BATI
+    // ==================================================
+
+    const seats = [
+
+        {
+            seat: 0,
+            column: "north_player_id",
+            value: room.north_player_id
+        },
+
+        {
+            seat: 1,
+            column: "east_player_id",
+            value: room.east_player_id
+        },
+
+        {
+            seat: 2,
+            column: "south_player_id",
+            value: room.south_player_id
+        },
+
+        {
+            seat: 3,
+            column: "west_player_id",
+            value: room.west_player_id
+        }
+
+    ];
+
+
+    // İlk boş koltuğu bul
+    const emptySeat = seats.find(
+        seat => !seat.value
+    );
+
+
+    // Masa tamamen doluysa
+    if (!emptySeat) {
+
+        showToast(
+            "Bu masa dolu."
+        );
+
+        return null;
+    }
+
+
+    // ==================================================
+    // 3. OYUNCU BİLGİLERİNİ HAZIRLA
+    // ==================================================
+
+    const updateData = {};
+
+
+    // Oyuncu ID'si
+    updateData[emptySeat.column] =
+        state.playerId;
+
+
+    // İsim kolonları
+    const nameColumnMap = {
+
+        north_player_id:
+            "north_player_name",
+
+        east_player_id:
+            "east_player_name",
+
+        south_player_id:
+            "south_player_name",
+
+        west_player_id:
+            "west_player_name"
+
+    };
+
+
+    updateData[
+        nameColumnMap[emptySeat.column]
+    ] = state.playerName;
+
+
+    // ==================================================
+    // 4. OYUNCUYU MASAYA YERLEŞTİR
+    // ==================================================
+
+    const {
+        data: updatedRoom,
+        error: updateError
+    } = await supabaseClient
+        .from("rooms")
+        .update(updateData)
+        .eq("id", room.id)
+        .select()
+        .single();
+
+
+    if (updateError) {
+
+        console.error(
+            "ROOM JOIN UPDATE ERROR:",
+            updateError
+        );
+
+        showToast(
+            "Masaya katılınamadı."
+        );
+
+        return null;
+    }
+
+
+    // ==================================================
+    // 5. ROOM STATE GÜNCELLE
+    // ==================================================
+
+    updateRoomState(
+        updatedRoom
+    );
+
+
+    // Oyuncunun kendi koltuğu
+    state.localPlayer =
+        emptySeat.seat;
+
+    state.viewSeat =
+        emptySeat.seat;
+
+
+    console.log(
+        "ROOM JOINED:",
+        {
+            roomId: state.roomId,
+            roomCode: state.roomCode,
+            playerName: state.playerName,
+            playerId: state.playerId,
+
+            seat: emptySeat.seat,
+
+            seatColumn:
+                emptySeat.column
+        }
+    );
+
+
+    // ==================================================
+    // 6. LOBİYİ AÇ
+    // ==================================================
+
+    openOnlineLobby();
+
+
+    return updatedRoom;
+}
+window.joinRoom = joinRoom;
+
+
+function openOnlineLobby() {
+
+    const onlineHome =
+        el("onlineHome");
+
+    const onlineLobby =
+        el("onlineLobby");
+
+    if (onlineHome) {
+        onlineHome.style.display =
+            "none";
+    }
+
+    if (onlineLobby) {
+        onlineLobby.style.display =
+            "flex";
+    }
+
+    renderOnlineLobby();
+
+    if (state.roomId) {
+        subscribeToRoom(
+            state.roomId
+        );
+    }
+
+    console.log(
+        "LOBBY OPENED:",
+        {
+            roomId: state.roomId,
+            roomCode: state.roomCode,
+            playerName: state.playerName,
+            playerId: state.playerId,
+            localPlayer: state.localPlayer
+        }
+    );
+}
+
+window.openOnlineLobby = openOnlineLobby;
+
+function applyOnlinePlayerNames() {
+
+    // 0 = Kuzey
+    // 1 = Doğu
+    // 2 = Güney
+    // 3 = Batı
+
+    const names = [
+        state.roomNorthPlayerName || "Kuzey",
+        state.roomEastPlayerName || "Doğu",
+        state.roomSouthPlayerName || "Güney",
+        state.roomWestPlayerName || "Batı"
+    ];
+
+    for (let i = 0; i < 4; i++) {
+
+        const nameEl =
+            el(`name${i + 1}`);
+
+        if (nameEl) {
+            nameEl.textContent =
+                names[i];
+        }
+    }
+
+    console.log(
+        "ONLINE SEAT NAMES:",
+        names
+    );
+}
+
+window.applyOnlinePlayerNames =
+    applyOnlinePlayerNames;
+
+function subscribeToRoom(roomId) {
+
+    if (!roomId) {
+        console.warn("Realtime: roomId yok.");
+        return;
+    }
+
+    // Daha önce kanal varsa kapat
+    if (state.roomChannel) {
+        supabaseClient.removeChannel(
+            state.roomChannel
+        );
+    }
+
+    const channel =
+        supabaseClient
+            .channel(
+                "room-" + roomId,
+                {
+                    config: {
+                        presence: {
+                            key: state.playerId
+                        }
+                    }
+                }
+            )
+
+            // ==========================================
+            // OYUNCU BAĞLANTI DURUMU - PRESENCE
+            // ==========================================
+            .on(
+                "presence",
+                {
+                    event: "sync"
+                },
+                () => {
+
+                    const presenceState =
+                        channel.presenceState();
+
+                    const connectedPlayers = {};
+
+                    Object.keys(
+                        presenceState
+                    ).forEach((playerId) => {
+
+                        connectedPlayers[playerId] =
+                            true;
+
+                    });
+
+                    state.roomPresence =
+                        connectedPlayers;
+
+                    console.log(
+                        "ROOM PRESENCE:",
+                        state.roomPresence
+                    );
+
+                    renderOnlineLobby();
+                }
+            )
+
+            // ==========================================
+            // ROOM REALTIME UPDATE
+            // ==========================================
+            .on(
+                "postgres_changes",
+                {
+                    event: "UPDATE",
+                    schema: "public",
+                    table: "rooms",
+                    filter: `id=eq.${roomId}`
+                },
+
+                async (payload) => {
+
+                    console.log(
+                        "ROOM REALTIME UPDATE:",
+                        payload
+                    );
+
+                    // Oda / oyuncu bilgilerini güncelle
+                    updateRoomState(
+                        payload.new
+                    );
+
+                    // Online oyun state'i geldiyse uygula
+                    if (
+                        payload.new.game_state
+                    ) {
+
+                        applyOnlineGameState(
+                            payload.new.game_state
+                        );
+                    }
+
+                    // Oyun başladıysa
+                    if (
+                        payload.new.status ===
+                        "playing"
+                    ) {
+
+                        console.log(
+                            "ONLINE GAME START SIGNAL:",
+                            payload.new
+                        );
+
+                        state.onlineMode =
+                            true;
+
+                        // Odayı Supabase'den tekrar çek
+                        const {
+                            data: freshRoom,
+                            error: roomError
+                        } =
+                            await supabaseClient
+                                .from("rooms")
+                                .select("*")
+                                .eq(
+                                    "id",
+                                    payload.new.id
+                                )
+                                .single();
+
+                        if (
+                            roomError ||
+                            !freshRoom
+                        ) {
+
+                            console.error(
+                                "ONLINE ROOM REFRESH ERROR:",
+                                roomError
+                            );
+
+                            return;
+                        }
+
+                        console.log(
+                            "ONLINE FRESH ROOM:",
+                            freshRoom
+                        );
+
+                        // En güncel oyuncu bilgilerini state'e aktar
+                        updateRoomState(
+                            freshRoom
+                        );
+
+                        // İsimleri oyun masasına yaz
+                        applyOnlinePlayerNames();
+
+                        // Lobiyi kapat
+                        const lobby =
+                            el("onlineLobby");
+
+                        if (lobby) {
+
+                            lobby.style.display =
+                                "none";
+                        }
+
+                        // Oyun alanını aç
+                        const gamePanel =
+                            document.querySelector(
+                                ".game-panel"
+                            );
+
+                        if (gamePanel) {
+
+                            gamePanel.style.display =
+                                "grid";
+                        }
+                    }
+                }
+            )
+
+            // ==========================================
+            // REALTIME KANAL BAĞLANTISI
+            // ==========================================
+            .subscribe(
+                async (status) => {
+
+                    console.log(
+                        "ROOM REALTIME STATUS:",
+                        status
+                    );
+
+                    // Kanal başarıyla bağlandı
+                    if (
+                        status === "SUBSCRIBED"
+                    ) {
+
+                        try {
+
+                            await channel.track({
+
+                                playerId:
+                                    state.playerId,
+
+                                playerName:
+                                    state.playerName,
+
+                                seat:
+                                    state.localPlayer,
+
+                                roomId:
+                                    state.roomId
+                            });
+
+                            console.log(
+                                "ROOM PRESENCE TRACKED:",
+                                {
+                                    playerId:
+                                        state.playerId,
+
+                                    playerName:
+                                        state.playerName,
+
+                                    seat:
+                                        state.localPlayer
+                                }
+                            );
+
+                        } catch (error) {
+
+                            console.error(
+                                "ROOM PRESENCE TRACK ERROR:",
+                                error
+                            );
+                        }
+                    }
+                }
+            );
+
+    state.roomChannel =
+        channel;
+}
+
+window.subscribeToRoom = subscribeToRoom;
+
+function updateRoomState(room) {
+
+    if (!room) return;
+
+    state.roomId =
+        room.id;
+
+    state.roomCode =
+        room.room_code;
+
+    state.roomStatus =
+        room.status;
+
+    state.roomSouthPlayerId =
+        room.south_player_id;
+
+    state.roomEastPlayerId =
+        room.east_player_id;
+
+    state.roomNorthPlayerId =
+        room.north_player_id;
+
+    state.roomWestPlayerId =
+        room.west_player_id;
+
+state.roomHostPlayerId = room.host_player_id;
+
+state.roomSouthPlayerName =
+    room.south_player_name;
+
+state.roomEastPlayerName =
+    room.east_player_name;
+
+state.roomNorthPlayerName =
+    room.north_player_name;
+
+state.roomWestPlayerName =
+    room.west_player_name;
+
+    // Lobiyi yeniden çiz
+    renderOnlineLobby();
+
+}
+
+window.updateRoomState = updateRoomState;
+
+
+async function startOnlineMatch() {
+
+    if (!state.roomId) {
+        showToast("Masa bulunamadı.");
+        return;
+    }
+
+if (state.playerId !== state.roomHostPlayerId) {
+    showToast("Sadece masa sahibi oyunu başlatabilir.");
+    return;
+}
+
+    const players = [
+        state.roomSouthPlayerId,
+        state.roomEastPlayerId,
+        state.roomNorthPlayerId,
+        state.roomWestPlayerId
+    ];
+
+    if (players.some(p => !p)) {
+        showToast("Oyunu başlatmak için 4 oyuncu gerekli.");
+        return;
+    }
+
+    const { data, error } = await supabaseClient
+        .from("rooms")
+        .update({
+            status: "playing"
+        })
+        .eq("id", state.roomId)
+        .eq("host_player_id", state.playerId)
+        .select()
+        .single();
+
+    if (error) {
+        console.error("ONLINE START ERROR:", error);
+        showToast("Oyun başlatılamadı.");
+        return;
+    }
+
+    console.log("ONLINE MATCH STARTED:", data);
+}
+
+window.startOnlineMatch = startOnlineMatch;
+
+function renderOnlineLobby() {
+
+    const roomCodeEl =
+        el("lobbyRoomCode");
+
+    if (roomCodeEl) {
+        roomCodeEl.textContent =
+            state.roomCode || "------";
+    }
+
+const playerNames = [
+    state.roomNorthPlayerName,
+    state.roomEastPlayerName,
+    state.roomSouthPlayerName,
+    state.roomWestPlayerName
+];
+
+    const playerIds = [
+        state.roomSouthPlayerId,
+        state.roomEastPlayerId,
+        state.roomNorthPlayerId,
+        state.roomWestPlayerId
+    ];
+
+    const seatNames = [
+        el("lobbySeat0"),
+        el("lobbySeat1"),
+        el("lobbySeat2"),
+        el("lobbySeat3")
+    ];
+
+    // ==========================================
+    // KOLTUKLARI GÖSTER
+    // ==========================================
+
+    for (let i = 0; i < 4; i++) {
+
+        if (!seatNames[i]) continue;
+
+        const name =
+            playerNames[i] || "Bekleniyor";
+
+        const playerId =
+            playerIds[i];
+
+        const isConnected =
+            playerId &&
+            state.roomPresence &&
+            state.roomPresence[playerId];
+
+        // Hiç oyuncu yok
+        if (!playerId) {
+
+            seatNames[i].innerHTML = `
+                <span class="lobby-player-name">
+                    Bekleniyor
+                </span>
+
+                <span class="lobby-player-status empty">
+                    Boş
+                </span>
+            `;
+
+            continue;
+        }
+
+        // Oyuncu var ve bağlı
+        if (isConnected) {
+
+            seatNames[i].innerHTML = `
+                <span class="lobby-player-name">
+                    ${name}
+                </span>
+
+                <span class="lobby-player-status connected">
+                    🟢 Bağlı
+                </span>
+            `;
+
+            continue;
+        }
+
+        // Oyuncunun kaydı var ama bağlantısı yok
+        seatNames[i].innerHTML = `
+            <span class="lobby-player-name">
+                ${name}
+            </span>
+
+            <span class="lobby-player-status disconnected">
+                🔴 Ayrıldı
+            </span>
+        `;
+    }
+
+
+    // ==========================================
+    // BAĞLI OYUNCU SAYISI
+    // ==========================================
+
+    const lobbyPlayerCount =
+        el("lobbyPlayerCount");
+
+    if (lobbyPlayerCount) {
+
+        let connectedCount = 0;
+
+        for (let i = 0; i < 4; i++) {
+
+            const playerId =
+                playerIds[i];
+
+            if (
+                playerId &&
+                state.roomPresence &&
+                state.roomPresence[playerId]
+            ) {
+                connectedCount++;
+            }
+        }
+
+        lobbyPlayerCount.textContent =
+            `${connectedCount} / 4 Oyuncu`;
+    }
+
+
+    // ==========================================
+    // HOST OYUN BAŞLAT BUTONU
+    // ==========================================
+
+    const lobbyStartGameBtn =
+        el("lobbyStartGameBtn");
+
+    if (lobbyStartGameBtn) {
+
+        let connectedCount = 0;
+
+        for (let i = 0; i < 4; i++) {
+
+            const playerId =
+                playerIds[i];
+
+            if (
+                playerId &&
+                state.roomPresence &&
+                state.roomPresence[playerId]
+            ) {
+                connectedCount++;
+            }
+        }
+
+        const isHost =
+            state.playerId ===
+            state.roomHostPlayerId;
+
+        lobbyStartGameBtn.style.display =
+            isHost && connectedCount === 4
+                ? "block"
+                : "none";
+    }
+}
+window.renderOnlineLobby = renderOnlineLobby;
+
+
+
+/* =======================================================
+   SOHBET FONKSİYONLARI BAŞLANGIÇ
+======================================================= */
+
+function addChatMessage(type,name,text){
+
+    const list = el("chatList");
+    const scroller = el("chatMessages");
+
+    const isBottom =
+        scroller.scrollHeight-scroller.scrollTop-scroller.clientHeight<20;
+
+    const now = new Date();
+
+    const time =
+        now.toLocaleTimeString("tr-TR",{
+            hour:"2-digit",
+            minute:"2-digit"
+        });
+
+    const msg = {
+        type,
+        name,
+        text,
+        time
+    };
+
+    state.chat.push(msg);
+
+    if(state.chat.length>100){
+
+        state.chat.shift();
+
+        if(list.firstChild)
+            list.removeChild(list.firstChild);
+
+    }
+
+    const item = document.createElement("div");
+
+    item.className = "chatMessage";
+
+    item.innerHTML = `
+        <div class="chatHead">
+            <span>${name}</span>
+            <span>${time}</span>
+        </div>
+        <div class="chatText">${text}</div>
+    `;
+
+    list.appendChild(item);
+
+    if(list.children.length===1 || isBottom){
+
+        requestAnimationFrame(()=>{
+
+            scroller.scrollTop = scroller.scrollHeight;
+
+        });
+
+    }
+
+}
+
+
+// Debug
+window.addChatMessage=addChatMessage;
+window.renderChat=renderChat;
+
+
+function renderChat(){
+
+    const list = el("chatList");
+
+    list.innerHTML = "";
+
+    state.chat.forEach(msg=>{
+
+        const item = document.createElement("div");
+
+        item.className = "chatMessage";
+
+        item.innerHTML = `
+            <div class="chatHead">
+                <span>${msg.name}</span>
+                <span>${msg.time}</span>
+            </div>
+            <div class="chatText">${msg.text}</div>
+        `;
+
+        list.appendChild(item);
+
+    });
+
+    requestAnimationFrame(()=>{
+
+        const scroller = el("chatMessages");
+
+        scroller.scrollTop = scroller.scrollHeight;
+
+    });
+
+}
+
+
+function bindChat(){
+
+    const input=el("chatInput");
+    const btn=el("chatSendBtn");
+
+function send(){
+
+    const text =
+        input.value.trim();
+
+    if(!text)
+        return;
+
+    addChatMessage(
+        "player",
+        state.playerName,
+        text
+    );
+
+    input.value = "";
+    input.focus();
+}
+
+    btn.onclick=send;
+
+    input.addEventListener("keydown",e=>{
+
+        if(e.key==="Enter"){
+
+            e.preventDefault();
+
+            send();
+
+        }
+
+    });
+
+}
+/* =======================================================
+   SOHBET FONKSİYONLARI BİTİŞ
+======================================================= */
+
+/* =======================================================
+   Match Controller
+======================================================= */
+
+window.MatchController = {
+
+start() {
+
+    state.match.running = true;
+    state.match.autoMode = true;
+
+state.match.handNo = 1;
+state.dealNo = 0;
+
+state.matchScore.A = 0;
+state.matchScore.B = 0;
+
+    state.scores.A = 0;
+    state.scores.B = 0;
+
+    document.getElementById("scoreTableBody").innerHTML = "";
+
+    render();
+
+    state.match.status = "deal";
+    this.nextDeal();
+
+},
+
+nextDeal() {
+
+    state.match.status = "deal";
+    dealNewHand();
+
+},
+
+onDealFinished() {
+
+    state.match.status = "auction";
+    openBidModal();
+
+},
+
+
+onAuctionFinished() {
+
+    state.match.status = "trump";
+    renderTrumpDialog();
+
+},
+
+onTrumpSelected(){
+
+    state.match.status = "playing";
+    startGame();
+
+},
+
+onHandFinished(){
+
+    // Maç bittiyse dur
+    if(checkMatchWinner()){
+        return;
+    }
+
+    // Bir sonraki el numarası
+    state.match.handNo++;
+
+    // 1.5 saniye sonra yeni ele geç
+    setTimeout(async()=>{
+
+        await dealNewHand();
+
+        openBidModal();
+
+    },1500);
+
+}
+
+
+};
+
+
+/* =======================================================
+   BUTTON EVENTS
+======================================================= */
+
+ function setupButtons() {
+
+el("startMatchBtn").addEventListener("click", () => {
+
+    MatchController.start();
+
+});
+
+const mandatoryRuleSelect =
+    document.getElementById("mandatoryRuleSelect");
+
+mandatoryRuleSelect.value = state.mandatoryRule;
+
+mandatoryRuleSelect.addEventListener("change", () => {
+
+    state.mandatoryRule = mandatoryRuleSelect.value;
+
+    saveAppData();
+
+    showToast(
+        state.mandatoryRule === "maker"
+            ? "🗣 Mecburcu sistemi: Yapana Kalır"
+            : "🗣 Mecburcu sistemi: Koltuk Altına Kalır"
+    );
+
+});
+
+const cardBackSelect = document.getElementById("cardBackSelect");
+
+cardBackSelect.value = state.cardBackTheme;
+
+cardBackSelect.addEventListener("change", () => {
+
+    state.cardBackTheme = cardBackSelect.value;
+
+    render();
+
+    showToast(
+        state.cardBackTheme === "blue"
+            ? "🃏 Kart arka yüzü Mavi olarak ayarlandı."
+            : "🃏 Kart arka yüzü Kırmızı olarak ayarlandı."
+    );
+
+});
+
+const settingsBtn = document.getElementById("settingsBtn");
+const settingsModal = document.getElementById("settingsModal");
+const closeSettingsBtn = document.getElementById("closeSettingsBtn");
+
+const matchTargetSelect = document.getElementById("matchTargetSelect");
+const customMatchTarget = document.getElementById("customMatchTarget");
+
+// Mevcut hedef puanı seçili göster
+matchTargetSelect.value = String(state.matchTarget);
+
+matchTargetSelect.addEventListener("change", () => {
+
+    if (matchTargetSelect.value === "custom") {
+
+        customMatchTarget.classList.remove("hidden");
+        customMatchTarget.focus();
+
+    } else {
+
+        customMatchTarget.classList.add("hidden");
+
+        state.matchTarget = Number(matchTargetSelect.value);
+
+        render();
+        saveAppData();
+
+        showToast(
+            `🏆 Maç bitiş puanı ${state.matchTarget} olarak ayarlandı.`
+        );
+    }
+
+customMatchTarget.addEventListener("change", () => {
+
+    const value = Number(customMatchTarget.value);
+
+    if (!Number.isInteger(value) || value < 1) {
+        showToast("⚠ Geçerli bir maç bitiş puanı girin.");
+        return;
+    }
+
+    state.matchTarget = value;
+
+    render();
+    saveAppData();
+
+    showToast(
+        `🏆 Maç bitiş puanı ${state.matchTarget} olarak ayarlandı.`
+    );
+
+});
+
+});
+const dealPatternSelect = document.getElementById("dealPatternSelect");
+
+dealPatternSelect.value = state.dealPattern;
+
+dealPatternSelect.addEventListener("change", () => {
+
+    state.dealPattern = dealPatternSelect.value;
+
+    saveAppData();
+
+    showToast(
+        `🂠 Dağıtma şekli ${state.dealPattern} olarak ayarlandı.`
+    );
+
+});
+
+
+settingsBtn.addEventListener("click", () => {
+    settingsModal.classList.remove("hidden");
+});
+
+closeSettingsBtn.addEventListener("click", () => {
+    settingsModal.classList.add("hidden");
+});
+
+// ===== İhale Botları =====
+
+// İlk değerleri yükle
+el("aiBidNorth").checked = state.aiBidPlayers[0];
+el("aiBidEast").checked  = state.aiBidPlayers[1];
+el("aiBidSouth").checked = state.aiBidPlayers[2];
+el("aiBidWest").checked  = state.aiBidPlayers[3];
+
+// Değişince state'i güncelle
+el("aiBidNorth").onchange = e => {
+    state.aiBidPlayers[0] = e.target.checked;
+    saveAppData();
+};
+
+el("aiBidEast").onchange = e => {
+    state.aiBidPlayers[1] = e.target.checked;
+    saveAppData();
+};
+
+el("aiBidSouth").onchange = e => {
+    state.aiBidPlayers[2] = e.target.checked;
+    saveAppData();
+};
+
+el("aiBidWest").onchange = e => {
+    state.aiBidPlayers[3] = e.target.checked;
+    saveAppData();
+};
+
+const backBtn = el("backToTableBtn");
+
+if (backBtn) {
+
+    backBtn.addEventListener("click", () => {
+
+        // Maç sonu penceresini kapat
+        el("matchModal").classList.add("hidden");
+
+        // Masayı tekrar çiz
+        render();
+
+    });
+
+}
+
+const createRoomHomeBtn = el("createRoomHomeBtn");
+
+if (createRoomHomeBtn) {
+    createRoomHomeBtn.addEventListener("click", async () => {
+
+        const nameInput = el("onlineNameInput");
+        const name = nameInput?.value.trim();
+
+        if (!name) {
+            showToast("Önce kullanıcı adını gir.");
+            nameInput?.focus();
+            return;
+        }
+
+        // Kullanıcı adını kaydet
+        setPlayerName(name);
+
+const room = await createRoom();
+
+if (!room) {
+    return;
+}
+
+openOnlineLobby();
+
+        console.log("ONLINE HOST:", {
+            playerName: state.playerName,
+            playerId: state.playerId,
+            roomId: state.roomId,
+            roomCode: state.roomCode
+        });
+
+    });
+}
+
+const joinRoomHomeBtn = el("joinRoomHomeBtn");
+
+if (joinRoomHomeBtn) {
+
+    joinRoomHomeBtn.addEventListener("click", async () => {
+
+        const nameInput = el("onlineNameInput");
+
+        const name =
+            nameInput?.value.trim();
+
+        if (!name) {
+
+            showToast(
+                "Önce kullanıcı adını gir."
+            );
+
+            nameInput?.focus();
+
+            return;
+        }
+
+        // Kullanıcı adını kaydet
+        setPlayerName(name);
+
+        // Masa kodunu iste
+        const roomCode =
+            prompt("Masa kodunu gir:");
+
+        if (!roomCode) {
+            return;
+        }
+
+        await joinRoom(roomCode);
+
+    });
+}
+
+
+const lobbyStartGameBtn = el("lobbyStartGameBtn");
+
+if (lobbyStartGameBtn) {
+    lobbyStartGameBtn.addEventListener(
+        "click",
+        startOnlineMatch
+    );
+}
+
+
+
+}
+
+
+/* =======================================================
+   APPLICATION SETTINGS
+======================================================= */
+
+
+
+
+
+/* =======================================================
+   SAVE / LOAD
+======================================================= */
+
+function saveAppData() {
+
+    const payload = {
+
+        dealNo: state.dealNo,
+
+        matchTarget: state.matchTarget,
+        cardBackTheme: state.cardBackTheme,
+        dealPattern: state.dealPattern,
+        mandatoryRule: state.mandatoryRule,
+        minimumBid: state.minimumBid,
+
+        aiBidPlayers: state.aiBidPlayers
+
+    };
+
+    localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(payload)
+    );
+
+}
+
+function loadAppData() {
+
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+
+    try {
+        const payload = JSON.parse(raw);
+
+        state.dealNo = payload.dealNo || 0;
+
+        // Maç bitiş puanını yükle
+        if (
+            Number.isInteger(payload.matchTarget) &&
+            payload.matchTarget > 0
+        ) {
+            state.matchTarget = payload.matchTarget;
+        }
+
+        // Kart arka yüzü temasını yükle
+        if (
+            payload.cardBackTheme === "blue" ||
+            payload.cardBackTheme === "red"
+        ) {
+            state.cardBackTheme = payload.cardBackTheme;
+        }
+if (
+    payload.dealPattern === "4-3-3-3" ||
+    payload.dealPattern === "3-2-2-2-2-2" ||
+    payload.dealPattern === "4-4-5" ||
+    payload.dealPattern === "single"
+) {
+    state.dealPattern = payload.dealPattern;
+}
+// Mecburcu kuralını yükle
+if (
+    payload.mandatoryRule === "maker" ||
+    payload.mandatoryRule === "underSeat" ||
+    payload.mandatoryRule === "none"
+) {
+    state.mandatoryRule = payload.mandatoryRule;
+}
+if(
+    payload.minimumBid === 7 ||
+    payload.minimumBid === 8
+){
+    state.minimumBid = payload.minimumBid;
+}
+
+// İhale Botları
+if (
+    Array.isArray(payload.aiBidPlayers) &&
+    payload.aiBidPlayers.length === 4
+) {
+    state.aiBidPlayers = [...payload.aiBidPlayers];
+}
+
+
+
+
+
+    } catch (e) {}
+
+}
+
+
+/* =======================================================
+   SHOW TABLE DİALOG
+======================================================= */
+
+function showTableDialog(title, player, buttonsHtml){
+
+    document.getElementById("tableDialogTitle").textContent = title;
+
+    document.getElementById("tableDialogPlayer").textContent = player;
+
+    document.getElementById("tableDialogButtons").innerHTML = buttonsHtml;
+
+    document.getElementById("tableDialog")
+        .classList.remove("hidden");
+
+}
+
+function hideTableDialog(){
+
+    document.getElementById("tableDialog")
+        .classList.add("hidden");
+
+}
+
+function setTableDialogButtons(html){
+
+    document.getElementById("tableDialogButtons").innerHTML = html;
+
+}
+
+/* =======================================================
+   MATCH SYSTEM
+======================================================= */
+
+function calculateMatchScore(){
+
+    const bidWinner = state.bid.winner;
+
+    if(bidWinner === null) return;
+
+    const bid = state.bid.currentBid;
+
+    const bidTeam =
+        TEAM_OF(bidWinner);
+
+    const otherTeam =
+        bidTeam === "A"
+            ? "B"
+            : "A";
+
+    const bidTricks =
+        state.scores[bidTeam];
+
+    const otherTricks =
+        state.scores[otherTeam];
+
+    // ihaleyi alan takım
+
+    if(bidTricks >= bid){
+
+        state.matchScore[bidTeam] +=
+            bidTricks;
+
+    }else{
+
+        state.matchScore[bidTeam] -=
+            bid;
+    }
+
+    // karşı takım
+
+    if(otherTricks === 0){
+
+        state.matchScore[otherTeam] -=
+            bid;
+
+    }else{
+
+        state.matchScore[otherTeam] +=
+            otherTricks;
+    }
+
+}
+
+
+function showMatchWinner(team){
+
+    const modal = el("matchModal");
+
+    const a = state.matchScore.A;
+    const b = state.matchScore.B;
+
+    el("matchWinner").textContent =
+        team === "A"
+        ? "🏆 Kuzey - Güney Kazandı"
+        : "🏆 Doğu - Batı Kazandı";
+
+    el("matchScore").innerHTML = `
+
+        <hr>
+
+        <div class="final-score-row">
+
+            <span>Kuzey - Güney</span>
+
+            <span class="${a < 0 ? 'score-red' : 'score-green'}">
+                ${a}
+            </span>
+
+        </div>
+
+        <hr>
+
+        <div class="final-score-row">
+
+            <span>Doğu - Batı</span>
+
+            <span class="${b < 0 ? 'score-red' : 'score-green'}">
+                ${b}
+            </span>
+
+        </div>
+
+        <hr>
+
+    `;
+
+    modal.classList.remove("hidden");
+
+}
+
+
+
+function checkMatchWinner(){
+
+    const a = state.matchScore.A;
+    const b = state.matchScore.B;
+
+    // Henüz hedef puana ulaşan yok
+    if(a < state.matchTarget && b < state.matchTarget){
+     return false;
+    }
+
+    // İki takım da hedefi geçti
+    if(a >= state.matchTarget && b >= state.matchTarget){
+
+        // Berabere → Uzatma
+        if(a === b){
+
+            showToast("🏆 Berabere! Uzatma eli oynanacak.");
+
+state.extraDeal = true;
+
+return false;
+
+        }
+
+        // Yüksek puan kazanır
+        if(a > b){
+
+            showMatchWinner("A");
+
+        }else{
+
+            showMatchWinner("B");
+
+        }
+
+        return true;
+    }
+
+    // Sadece Kuzey-Güney hedefe ulaştı
+    if(a >= state.matchTarget){
+
+        showMatchWinner("A");
+
+        return true;
+    }
+
+    // Sadece Doğu-Batı hedefe ulaştı
+    if(b >= state.matchTarget){
+
+        showMatchWinner("B");
+
+        return true;
+    }
+
+}
+
+
+function newMatch(){
+
+    el("matchModal")
+        .classList
+        .add("hidden");
+
+    resetMatch();
+
+    dealNewHand();
+
+    render();
+
+    showToast(
+        "🏆 Yeni maç başladı."
+    );
+
+}
+
+
+function resetMatch(){
+
+    state.matchScore = {
+
+        A:0,
+
+        B:0
+
+    };
+
+    state.extraDeal = false;
+
+}
+
+function startNewMatch(){
+
+    resetMatch();
+
+    dealNewHand();
+
+    el("matchModal").classList.add("hidden");
+
+    showToast("🏆 Yeni maç başladı.");
+
+}
+
+
+/* =======================================================
+   AUCTION SYSTEM
+======================================================= */
+
+
+function openBidModal() {
+
+    const allHandsReady =
+        state.hands.every(
+            hand => hand.length === 13
+        );
+
+    if (!allHandsReady) {
+
+        showToast(
+            "İhaleye başlamadan önce tüm oyuncuların elinde 13 kart bulunmalıdır."
+        );
+
+        return;
+    }
+
+
+    // İhale başlangıç oyuncusu belirlenmemişse belirle
+    if (state.bidStarter == null) {
+
+        determineBidStarter();
+    }
+
+
+    // Yeni ihale state'i oluştur
+    resetBidState();
+
+
+    // Ekranı çiz
+    render();
+
+    showTableDialog(
+        "",
+        "",
+        ""
+    );
+
+    renderBidOptions();
+
+
+    // AI varsa çalıştır
+    runAIBidIfNeeded();
+
+
+    // ==========================================
+    // ONLINE
+    // İHALE STATE'İNİ DİĞER OYUNCULARA GÖNDER
+    // ==========================================
+
+    if (state.onlineMode) {
+
+        syncOnlineGameState();
+
+    }
+}
+
+window.openBidModal = openBidModal;
+
+/* =======================================================
+   İhale Seçenekleri Başlangıç
+======================================================= */
+
+function renderBidOptions(){
+
+    // İhale bittiyse pencereyi tekrar açma
+    if(state.bid.finished === true){
+
+        hideTableDialog();
+
+        return;
+    }
+
+    const player = state.bid.currentPlayer;
+
+// Online yetki: sırası gelmeyen oyuncu teklif ekranını göremez
+if (state.viewSeat !== player) {
+
+const title =
+    state.bid.currentBid !== null
+        ? getSeatLabel(state.bid.winner) +
+          " " +
+          state.bid.currentBid +
+          " dedi"
+        : getSeatLabel(
+              getMandatorySevenPlayer(state.bidStarter)
+          ) +
+          " mecburcu";
+
+    document.getElementById("tableDialogTitle").textContent =
+        title;
+
+    document.getElementById("tableDialogPlayer").textContent =
+        getSeatLabel(player) + " düşünüyor...";
+
+    const container =
+        document.getElementById("tableDialogButtons");
+
+    container.innerHTML = "";
+
+    return;
+}
+
+    const container =
+        document.getElementById("tableDialogButtons");
+
+    container.innerHTML = "";
+
+
+// ==================================================
+// MECBURCU YOK
+// ==================================================
+if (state.mandatoryRule === "none") {
+
+    if (state.bid.currentBid !== null) {
+
+        document.getElementById("tableDialogTitle").textContent =
+            getSeatLabel(state.bid.winner) +
+            " " +
+            state.bid.currentBid +
+            " dedi";
+
+    } else {
+
+        document.getElementById("tableDialogTitle").textContent =
+            "Mecburcu yok";
+    }
+
+    document.getElementById("tableDialogPlayer").textContent =
+        getSeatLabel(player) + " teklif seç";
+
+
+    // Her oyuncu PAS diyebilir
+    const passBtn = document.createElement("button");
+
+    passBtn.textContent = "PAS";
+    passBtn.className = "pass";
+    passBtn.onclick = () => makeBidPass();
+
+    container.appendChild(passBtn);
+
+
+// İlk teklif ayardan gelsin
+const start =
+    state.bid.currentBid === null
+        ? state.minimumBid
+        : state.bid.currentBid + 1;
+
+    for (let i = start; i <= 13; i++) {
+
+        const btn = document.createElement("button");
+
+        btn.textContent = i;
+        btn.onclick = () => makeBid(i);
+
+        container.appendChild(btn);
+    }
+
+    return;
+}
+
+    // ==================================================
+    // KOLTUK ALTINA KALIR
+    // ==================================================
+    if (state.mandatoryRule === "underSeat") {
+
+        if (state.bid.currentBid !== null) {
+
+            document.getElementById("tableDialogTitle").textContent =
+                getSeatLabel(state.bid.winner) +
+                " " +
+                state.bid.currentBid +
+                " dedi";
+
+        } else {
+
+            document.getElementById("tableDialogTitle").textContent =
+                getSeatLabel(player) +
+                " mecburcu";
+        }
+
+        document.getElementById("tableDialogPlayer").textContent =
+            getSeatLabel(player) + " teklif seç";
+
+
+        // İlk mecburcu PAS diyemez
+        const firstMandatoryBid =
+            state.bid.currentBid === null;
+
+        // İlk teklif verildikten sonra PAS göster
+        if (!firstMandatoryBid) {
+
+            const passBtn =
+                document.createElement("button");
+
+            passBtn.textContent = "PAS";
+            passBtn.className = "pass";
+            passBtn.onclick = () => makeBidPass();
+
+            container.appendChild(passBtn);
+        }
+
+
+        // İlk mecburcu 7'den başlar
+        // Sonraki oyuncular mevcut teklifin üstünden başlar
+        const start =
+            state.bid.currentBid === null
+                ? 7
+                : state.bid.currentBid + 1;
+
+        for (let i = start; i <= 13; i++) {
+
+            const btn =
+                document.createElement("button");
+
+            btn.textContent = i;
+
+            btn.onclick = () => makeBid(i);
+
+            container.appendChild(btn);
+        }
+
+        return;
+    }
+
+
+    // ==================================================
+    // YAPANA KALIR - MEVCUT SİSTEM
+    // ==================================================
+
+let title = "";
+
+if (state.bid.currentBid) {
+
+    title =
+        getSeatLabel(state.bid.winner) +
+        " " +
+        state.bid.currentBid +
+        " dedi";
+
+} else {
+
+    title =
+        getSeatLabel(getMandatorySevenPlayer(state.bidStarter)) +
+        " mecburcu";
+}
+
+el("tableDialogTitle").textContent = title;
+
+    document.getElementById("tableDialogPlayer").textContent =
+        getSeatLabel(player) + " teklif seç";
+
+
+    const passCount =
+        state.bid.passed.filter(x => x).length;
+
+    const forcedBid =
+        state.bid.currentBid === null &&
+        passCount === 3;
+
+    state.bid.forcedSeven = forcedBid;
+
+
+    if (!forcedBid) {
+
+        const passBtn =
+            document.createElement("button");
+
+        passBtn.textContent = "PAS";
+        passBtn.className = "pass";
+        passBtn.onclick = () => makeBidPass();
+
+        container.appendChild(passBtn);
+    }
+
+
+    let start;
+
+    if (forcedBid) {
+        start = 7;
+    } else if (state.bid.currentBid === null) {
+        start = 8;
+    } else {
+        start = state.bid.currentBid + 1;
+    }
+
+
+    for(let i = start; i <= 13; i++){
+
+        const btn =
+            document.createElement("button");
+
+        btn.textContent = i;
+
+        btn.onclick = () => makeBid(i);
+
+        container.appendChild(btn);
+    }
+
+}
+
+/* =======================================================
+   İhale Seçenekleri Bitiş
+======================================================= */
+
+
+function renderTrumpDialog(){
+
+    // ==========================================
+    // ONLINE KOZ SEÇİMİ
+    // SADECE İHALEYİ ALAN GÖREBİLİR
+    // ==========================================
+
+    if (
+        state.onlineMode &&
+        (
+            state.bid.winner === null ||
+            state.viewSeat !== state.bid.winner
+        )
+    ) {
+
+        hideTableDialog();
+
+        return;
+    }
+
+//--------------------------------
+// Bot kazandıysa otomatik seç
+//--------------------------------
+
+const winner = state.bid.winner;
+
+if (state.aiBidPlayers[winner]) {
+
+    const thinkTime =
+        700 + Math.random() * 1800; // 0.7 - 2.5 saniye
+
+    setTimeout(() => {
+
+        const trump =
+            batakAI.selectTrump(
+                state,
+                state.bid.winner
+            );
+
+        selectTrump(trump);
+
+    }, thinkTime);
+
+    return;
+
+}
+
+    //--------------------------------
+    // İnsan seçsin
+    //--------------------------------
+
+    showTableDialog(
+        getSeatLabel(state.bid.winner) + " Koz Seçiyor",
+        "Lütfen kozu seçiniz.",
+        ""
+    );
+
+    const container =
+        document.getElementById("tableDialogButtons");
+
+    container.innerHTML = "";
+
+    const suits = [
+
+        { value:"H", text:"♥ Kupa" },
+        { value:"S", text:"♠ Maça" },
+        { value:"D", text:"♦ Karo" },
+        { value:"C", text:"♣ Sinek" }
+
+    ];
+
+    suits.forEach(suit=>{
+
+        const btn =
+            document.createElement("button");
+
+        btn.className = "primary";
+
+        btn.textContent = suit.text;
+
+        btn.onclick = ()=>{
+
+            selectTrump(suit.value);
+
+        };
+
+        container.appendChild(btn);
+
+    });
+
+}
+
+
+function selectTrump(trump) {
+
+    // Sadece ihaleyi alan koz seçebilir
+    if (!canControlTrump()) {
+        return;
+    }
+
+    // Kozu yerel state'e yaz
+    state.selectedTrump = trump;
+
+    state.partnerHandOpen = true;
+
+    state.leader = state.bid.winner;
+
+    state.currentTurn = state.bid.winner;
+
+    // Koz seçildi, oyun görünümü hazır
+    state.gameViewReady = true;
+
+    // Dialogu kapat
+    hideTableDialog();
+
+    // Ekranı güncelle
+    render();
+
+    // ==================================================
+    // ONLINE — KOZU DİĞER OYUNCULARA GÖNDER
+    // ==================================================
+
+    if (state.onlineMode) {
+
+        console.log(
+            "ONLINE TRUMP SELECTED:",
+            {
+                trump: state.selectedTrump,
+                winner: state.bid.winner
+            }
+        );
+
+        syncOnlineGameState();
+
+        return;
+    }
+
+    // ==================================================
+    // OFFLINE
+    // ==================================================
+
+    MatchController.onTrumpSelected();
+}
+
+window.selectTrump = selectTrump;
+
+
+function renderForcedSevenDialog(){
+
+    if(!canSeePlaySevenDialog()) return;
+
+    showTableDialog(
+        getSeatLabel(state.bid.winner) + " Karar Veriyor",
+        "Bu eli oynamak istiyor musun?",
+        ""
+    );
+
+    const container =
+        document.getElementById("tableDialogButtons");
+
+    container.innerHTML = "";
+
+    // EVET
+    const yesBtn = document.createElement("button");
+
+    yesBtn.className = "primary";
+    yesBtn.textContent = "Evet";
+    yesBtn.disabled = !canControlPlaySevenDialog();
+
+yesBtn.onclick = async () => {
+
+    if (!canControlPlaySevenDialog()) return;
+
+    hideTableDialog();
+
+    // 7 kararını artık tamamladık
+    state.bid.forcedSeven = false;
+    state.bid.forcedSeven = false;
+    state.bid.forcedSevenResolved = true;
+
+    // Oyunu başlat
+    reallyStartGame();
+
+    // ONLINE ise yeni state'i Supabase'e gönder
+    if (state.onlineMode) {
+
+        console.log(
+            "ONLINE FORCED SEVEN ACCEPTED:",
+            {
+                winner: state.bid.winner,
+                forcedSeven: state.bid.forcedSeven
+            }
+        );
+
+        await syncOnlineGameState();
+    }
+};
+
+    container.appendChild(yesBtn);
+
+    // HAYIR
+    const noBtn = document.createElement("button");
+
+    noBtn.className = "danger";
+    noBtn.textContent = "Hayır";
+    noBtn.disabled = !canControlPlaySevenDialog();
+
+    noBtn.onclick = ()=>{
+
+console.log("NO BUTTON:", {
+    viewSeat: state.viewSeat,
+    winner: state.bid.winner,
+    currentBid: state.bid.currentBid,
+    canControl: canControlPlaySevenDialog()
+});
+
+        if(!canControlPlaySevenDialog()) return;
+
+        hideTableDialog();
+
+        showToast(
+            getSeatLabel(state.bid.winner) +
+            " kağıdı attı."
+        );
+
+        console.log("CALLING FINISH FORCED SEVEN REFUSE");
+        finishForcedSevenRefuse();
+
+    };
+
+    container.appendChild(noBtn);
+
+}
+
+window.renderForcedSevenDialog = renderForcedSevenDialog;
+
+
+function canSeePlaySevenDialog(){
+
+return (
+    state.bid.currentBid === 7 &&
+    state.viewSeat === state.bid.winner
+);
+
+}
+
+function canControlPlaySevenDialog(){
+
+return (
+    state.bid.currentBid === 7 &&
+    state.viewSeat === state.bid.winner
+);
+
+}
+
+function runAIBidIfNeeded(){
+
+    const player = state.bid.currentPlayer;
+
+// Bu oyuncuda ihale botu kapalıysa çık
+if (!state.aiBidPlayers[player]) {
+    return;
+}
+
+    document.getElementById("tableDialogPlayer").textContent =
+        getSeatLabel(player) + " düşünüyor...";
+
+// ihale seçenekleri görünsün istiyorsan sil
+document.getElementById("tableDialogButtons").innerHTML = "";
+
+
+
+    setTimeout(() => {
+   
+   // AI beklerken sıra değişmişse işlem yapma
+if (state.bid.currentPlayer !== player) {
+    return;
+}
+
+        batakAI.setPlayer(player);
+
+        const decision = batakAI.onBidTurn(state);
+
+        if(decision === "PASS"){
+            makeBidPass();
+        }else{
+            makeBid(decision);
+        }
+
+    }, 3500);
+}
+
+
+function resetBid(){
+    state.bid.currentBid = null;
+    state.bid.winner = null;
+    state.bid.currentPlayer = null;
+
+    state.bid.forcedSeven = false;
+    state.bid.forcedSevenResolved = false;
+
+    state.bid.passCount = 0;
+
+    state.bid.passed = [
+        false,
+        false,
+        false,
+        false
+    ];
+
+    state.bid.activePlayers = [
+        true,
+        true,
+        true,
+        true
+    ];
+
+    state.bid.bids = [
+        null,
+        null,
+        null,
+        null
+    ];
+
+state.bid.bidHistory = [];
+
+// state.bid.finished = false;
+
+}
+
+
+
+function resetBidState() {
+
+    state.bid = {
+
+        currentBid: null,
+
+        winner: null,
+
+        currentPlayer:
+            state.bidStarter,
+
+        mandatoryPlayer:
+            getMandatorySevenPlayer(
+                state.bidStarter
+            ),
+
+        activeCount: 4,
+
+        passed: [
+            false,
+            false,
+            false,
+            false
+        ],
+
+        activePlayers: [
+            true,
+            true,
+            true,
+            true
+        ],
+
+        passCount: 0,
+
+        hasBid: [
+            false,
+            false,
+            false,
+            false
+        ],
+
+        bids: [
+            null,
+            null,
+            null,
+            null
+        ],
+
+        bidHistory: [],
+
+        forcedSeven: false,
+
+        finished: false
+    };
+}
+
+function determineBidStarter(){
+
+    const BID_ROTATION = [0,3,2,1];
+
+    if(state.nextBidStarter === null){
+
+        state.bidStarter =
+            BID_ROTATION[
+                Math.floor(Math.random()*4)
+            ];
+
+    }else{
+
+        state.bidStarter =
+            state.nextBidStarter;
+
+    }
+
+    const idx =
+        BID_ROTATION.indexOf(
+            state.bidStarter
+        );
+
+    state.nextBidStarter =
+        BID_ROTATION[
+            (idx + 1) % 4
+        ];
+
+    // ===== Yeni: Gerçek ihale sırası =====
+    state.bidOrder = [];
+
+    for(let i=0;i<4;i++){
+
+        state.bidOrder.push(
+            BID_ROTATION[
+                (idx+i)%4
+            ]
+        );
+
+    }
+
+    // ===== Mecburcu =====
+    state.bid.mandatoryPlayer =
+        getMandatorySevenPlayer(
+            state.bidStarter
+        );
+
+}
+
+
+
+function checkBidFinish(){
+
+    const active =
+        state.bid.activePlayers
+            .filter(x => x).length;
+
+    if(active <= 1){
+
+        const winner =
+            state.bid.activePlayers.findIndex(x => x);
+
+        render();
+
+        finishBid();
+    }
+}
+
+function makeBid(value) {
+
+    // Sadece sırası gelen oyuncu teklif verebilir
+    if (
+        state.viewSeat !==
+        state.bid.currentPlayer
+    ) {
+        return;
+    }
+
+    // İhale bittiyse tekrar teklif verilemez
+    if (
+        state.bid.finished === true
+    ) {
+        return;
+    }
+
+    // ==========================================
+    // MECBURCU YOK
+    // ==========================================
+
+    if (
+        state.mandatoryRule === "none"
+    ) {
+
+        // İlk teklif minimum 8
+        if (
+            state.bid.currentBid === null &&
+            value < state.minimumBid
+        ) {
+            return;
+        }
+
+        // Mevcut teklif varsa daha yüksek olmalı
+        if (
+            state.bid.currentBid !== null &&
+            value <= state.bid.currentBid
+        ) {
+            return;
+        }
+
+        state.bid.currentBid =
+            value;
+
+        state.bid.winner =
+            state.bid.currentPlayer;
+
+        state.bid.bids[
+            state.bid.currentPlayer
+        ] = value;
+
+        state.bid.bidHistory.push({
+            player:
+                state.bid.currentPlayer,
+            value:
+                value
+        });
+
+        // 13 direkt bitirir
+        if (value === 13) {
+
+            finishBid();
+
+            return;
+        }
+
+        // Tek aktif oyuncu kaldıysa ihale biter
+        if (
+            state.bid.activeCount === 1
+        ) {
+
+            finishBid();
+
+            return;
+        }
+
+        // Sıradaki aktif oyuncuya geç
+        nextBidPlayer();
+
+        if (state.onlineMode) {
+            syncOnlineGameState();
+        }
+
+        return;
+    }
+
+
+    // ==========================================
+    // KOLTUK ALTINA KALIR
+    // ==========================================
+
+    if (
+        state.mandatoryRule ===
+        "underSeat"
+    ) {
+
+        const player =
+            state.bid.currentPlayer;
+
+        // İlk mecburcu sadece 7 veya üzeri
+        // teklif verebilir.
+        if (
+            state.bid.currentBid === null
+        ) {
+
+            if (value < 7) {
+                return;
+            }
+
+        } else {
+
+            // Mevcut tekliften yüksek olmalı
+            if (
+                value <=
+                state.bid.currentBid
+            ) {
+                return;
+            }
+        }
+
+        state.bid.currentBid =
+            value;
+
+        state.bid.winner =
+            player;
+
+        state.bid.bids[player] =
+            value;
+
+        state.bid.hasBid[player] =
+            true;
+
+        state.bid.bidHistory.push({
+            player:
+                player,
+            value:
+                value
+        });
+
+        // 13 direkt bitir
+        if (value === 13) {
+
+            finishBid();
+
+            return;
+        }
+
+        // Sıradaki oyuncuya geç
+        nextBidPlayer();
+
+        if (state.onlineMode) {
+            syncOnlineGameState();
+        }
+
+        return;
+    }
+
+
+    // ==========================================
+    // YAPANA KALIR
+    // ==========================================
+    // BURASI MEVCUT SİSTEMİN
+    // ==========================================
+
+    state.bid.currentBid =
+        value;
+
+    state.bid.winner =
+        state.bid.currentPlayer;
+
+    state.bid.hasBid[
+        state.bid.currentPlayer
+    ] = true;
+
+    state.bid.bids[
+        state.bid.currentPlayer
+    ] = value;
+
+    state.bid.bidHistory.push({
+        player:
+            state.bid.currentPlayer,
+        value:
+            value
+    });
+
+    // 13 denildiyse hemen bitir
+    if (
+        value === 13
+    ) {
+
+        finishBid();
+
+        return;
+    }
+
+    // Herkes teklif verdiyse bitir
+    if (
+        state.bid.hasBid.every(
+            x => x
+        )
+    ) {
+
+        finishBid();
+
+        return;
+    }
+
+    nextBidPlayer();
+
+    if (state.onlineMode) {
+        syncOnlineGameState();
+    }
+}
+
+
+function makeBidPass() {
+
+    // Sadece sırası gelen oyuncu PAS diyebilir
+    if (
+        state.viewSeat !==
+        state.bid.currentPlayer
+    ) {
+        return;
+    }
+
+    // İhale bittiyse tekrar işlem yapılamaz
+    if (
+        state.bid.finished === true
+    ) {
+        return;
+    }
+
+    const player =
+        state.bid.currentPlayer;
+
+
+    // ==========================================
+    // KOLTUK ALTINA KALIR
+    // ==========================================
+
+    if (
+        state.mandatoryRule ===
+        "underSeat"
+    ) {
+
+        // İlk mecburcu PAS diyemez
+        if (
+            state.bid.currentBid === null &&
+            player ===
+            state.bid.mandatoryPlayer
+        ) {
+
+            showToast(
+                "Mecburcu oyuncu PAS diyemez."
+            );
+
+            return;
+        }
+    }
+
+
+    // ==========================================
+    // GENEL PAS İŞLEMİ
+    // ==========================================
+
+    state.bid.hasBid[player] =
+        true;
+
+    state.bid.passed[player] =
+        true;
+
+    state.bid.activePlayers[player] =
+        false;
+
+    state.bid.activeCount--;
+
+    state.bid.passCount++;
+
+    state.bid.passCount =
+        state.bid.passed.filter(
+            x => x
+        ).length;
+
+    state.bid.bids[player] =
+        "PASS";
+
+    state.bid.bidHistory.push({
+        player:
+            player,
+        value:
+            "PASS"
+    });
+
+
+// ==========================================
+// MECBURCU YOK
+// ==========================================
+
+if (state.mandatoryRule === "none") {
+
+    // HENÜZ HİÇ TEKLİF YOK
+    if (state.bid.currentBid === null) {
+
+        // İlk 3 oyuncu PAS dediyse
+        // son oyuncu mutlaka konuşacak.
+        // Bu yüzden burada bitirmiyoruz.
+        if (state.bid.passCount < 4) {
+
+            nextBidPlayer();
+
+            if (state.onlineMode) {
+                syncOnlineGameState();
+            }
+
+            return;
+        }
+
+        // 4 oyuncunun tamamı PAS
+        hideTableDialog();
+
+        showToast(
+            "4 oyuncu da PAS dedi. Yeni el dağıtılıyor."
+        );
+
+        if (state.onlineMode) {
+            syncOnlineGameState();
+        }
+
+        dealNewHand();
+
+        return;
+    }
+
+
+    // ==========================================
+    // TEKLİF VERİLMİŞ DURUM
+    // 3 PAS GELDİYSE İHALE BİTER
+    // ==========================================
+
+    if (state.bid.currentBid !== null) {
+
+        if (state.bid.passCount >= 3) {
+
+            finishBid();
+
+            return;
+        }
+
+        // Henüz 3 PAS olmadıysa devam
+        nextBidPlayer();
+
+        if (state.onlineMode) {
+            syncOnlineGameState();
+        }
+
+        return;
+    }
+}
+
+    // ==========================================
+    // KOLTUK ALTINA KALIR
+    // ==========================================
+
+    if (
+        state.mandatoryRule ===
+        "underSeat"
+    ) {
+
+        const passCount =
+            state.bid.passed.filter(
+                x => x
+            ).length;
+
+
+        // 3 kişi PAS dediyse
+        // son teklif sahibi ihaleyi alır
+        if (
+            passCount >= 3
+        ) {
+
+            finishBid();
+
+            return;
+        }
+
+
+        // İhale devam
+        nextBidPlayer();
+
+        if (state.onlineMode) {
+            syncOnlineGameState();
+        }
+
+        return;
+    }
+
+
+    // ==========================================
+    // YAPANA KALIR
+    // ==========================================
+
+    if (
+        state.bid.hasBid.every(
+            x => x
+        )
+    ) {
+
+        finishBid();
+
+        return;
+    }
+
+
+    nextBidPlayer();
+
+    if (state.onlineMode) {
+        syncOnlineGameState();
+    }
+}
+
+
+function nextBidPlayer() {
+
+    // İhale bittiyse kesinlikle
+    // yeni oyuncu belirleme
+    if (
+        state.bid.finished === true
+    ) {
+        return;
+    }
+
+    const rotation = {
+        0: 3,
+        3: 2,
+        2: 1,
+        1: 0
+    };
+
+
+    // ==========================================
+    // MECBURCU YOK
+    // ==========================================
+
+    if (
+        state.mandatoryRule === "none"
+    ) {
+
+        let p =
+            state.bid.currentPlayer;
+
+        let safety = 0;
+
+        do {
+
+            p = rotation[p];
+
+            safety++;
+
+            if (safety > 4) {
+                return;
+            }
+
+        } while (
+            !state.bid.activePlayers[p]
+        );
+
+
+        state.bid.currentPlayer =
+            p;
+
+        render();
+
+        renderBidOptions();
+
+        runAIBidIfNeeded();
+
+        return;
+    }
+
+
+    // ==========================================
+    // KOLTUK ALTINA KALIR
+    // ==========================================
+
+    if (
+        state.mandatoryRule ===
+        "underSeat"
+    ) {
+
+        let p =
+            state.bid.currentPlayer;
+
+        let safety = 0;
+
+        do {
+
+            p = rotation[p];
+
+            safety++;
+
+            if (safety > 4) {
+                return;
+            }
+
+        } while (
+            state.bid.passed[p]
+        );
+
+
+        state.bid.currentPlayer =
+            p;
+
+        render();
+
+        renderBidOptions();
+
+        runAIBidIfNeeded();
+
+        return;
+    }
+
+
+    // ==========================================
+    // YAPANA KALIR
+    // ==========================================
+
+    if (
+        state.bid.hasBid.every(
+            x => x
+        )
+    ) {
+
+        finishBid();
+
+        return;
+    }
+
+
+    let p =
+        state.bid.currentPlayer;
+
+    let safety = 0;
+
+    do {
+
+        p = rotation[p];
+
+        safety++;
+
+        if (safety > 4) {
+            return;
+        }
+
+    } while (
+        state.bid.hasBid[p]
+    );
+
+
+    state.bid.currentPlayer =
+        p;
+
+    render();
+
+    renderBidOptions();
+
+    runAIBidIfNeeded();
+}
+
+
+function finishBid() {
+
+    // ==========================================
+    // ZATEN BİTTİYSE TEKRAR ÇALIŞMA
+    // ==========================================
+
+    if (
+        state.bid.finished === true
+    ) {
+        return;
+    }
+
+
+    const winner =
+        state.bid.winner;
+
+    const bid =
+        state.bid.currentBid;
+
+
+    // ==========================================
+    // TEKLİF YOKSA
+    // ==========================================
+
+    if (
+        winner === null ||
+        bid === null
+    ) {
+
+        state.bid.finished =
+            true;
+
+
+        hideTableDialog();
+
+
+        if (state.onlineMode) {
+
+            syncOnlineGameState();
+
+        }
+
+
+        showToast(
+            "İhale oluşmadı."
+        );
+
+
+        return;
+    }
+
+
+    // ==========================================
+    // İHALEYİ KİM ALDI?
+    // ==========================================
+
+    state.bid.finished =
+        true;
+
+
+    // Artık başka oyuncu teklif veremez
+    state.bid.currentPlayer =
+        null;
+
+
+    hideTableDialog();
+
+
+    showToast(
+
+        getSeatLabel(winner)
+        + " "
+        + bid
+        + " aldı."
+
+    );
+
+
+    // ==========================================
+    // ONLINE STATE
+    // ==========================================
+
+    if (state.onlineMode) {
+
+        syncOnlineGameState();
+
+    }
+
+
+    // ==========================================
+    // SONRAKİ AŞAMA
+    // ==========================================
+
+    if (
+        state.match.running
+    ) {
+
+        MatchController
+            .onAuctionFinished();
+
+    } else {
+
+        openTrumpDialog();
+
+    }
+
+
+    render();
+}
+
+window.makeBid = makeBid;
+window.makeBidPass = makeBidPass;
+
+
+function getMandatorySevenPlayer(starter){
+
+    const map = {
+        0: 1, // Kuzey başladıysa Doğu
+        3: 0, // Batı başladıysa Kuzey
+        2: 3, // Güney başladıysa Batı
+        1: 2  // Doğu başladıysa Güney
+    };
+
+    return map[starter];
+}
+
+
+
+function getPartner(player){
+
+    return {
+        0: 2,
+        1: 3,
+        2: 0,
+        3: 1
+    }[player];
+
+}
+
+function getController(player){
+
+    // İhale başlamadıysa
+    if(state.bid.winner == null){
+        return player;
+    }
+
+    switch(state.bid.winner){
+
+        // Kuzey aldı → Güney'i de Kuzey oynar
+        case 0:
+            if(player === 2) return 0;
+            return player;
+
+        // Doğu aldı → Batı'yı da Doğu oynar
+        case 1:
+            if(player === 3) return 1;
+            return player;
+
+        // Güney aldı → Kuzey'i de İnsan oynar
+        case 2:
+            if(player === 0) return 2;
+            return player;
+
+        // Batı aldı → Doğu'yu da Batı oynar
+        case 3:
+            if(player === 1) return 3;
+            return player;
+    }
+
+    return player;
+}
+
+function openTrumpDialog() {
+
+    const winner = state.bid.winner;
+
+    // İhale kazananı yoksa açma
+    if (winner === null || winner === undefined) {
+        return;
+    }
+
+    const isWinner =
+        state.viewSeat === winner;
+
+    // ==================================================
+    // OFFLINE
+    // ==================================================
+
+    if (!state.onlineMode) {
+
+        if (!isWinner) {
+            return;
+        }
+
+        showTableDialog(
+            getSeatLabel(winner) + " Koz Seçiyor",
+            "Lütfen koz seçin.",
+            ""
+        );
+
+        const container =
+            document.getElementById(
+                "tableDialogButtons"
+            );
+
+        if (!container) {
+            return;
+        }
+
+        container.innerHTML = "";
+
+        const trumps = [
+            { value: "H", text: "♥ Kupa" },
+            { value: "S", text: "♠ Maça" },
+            { value: "D", text: "♦ Karo" },
+            { value: "C", text: "♣ Sinek" }
+        ];
+
+        trumps.forEach(trump => {
+
+            const btn =
+                document.createElement("button");
+
+            btn.className = "primary";
+
+            btn.textContent =
+                trump.text;
+
+            btn.onclick = () => {
+
+                selectTrump(
+                    trump.value
+                );
+
+                showToast(
+                    "Koz : " +
+                    trump.text
+                );
+            };
+
+            container.appendChild(btn);
+        });
+
+        return;
+    }
+
+
+    // ==================================================
+    // ONLINE
+    // ==================================================
+
+    // Kazanan oyuncu kendi tarayıcısında
+    // koz seçebilir.
+    if (isWinner) {
+
+        showTableDialog(
+            getSeatLabel(winner) +
+            " Koz Seçiyor",
+            "Lütfen koz seçin.",
+            ""
+        );
+
+        const container =
+            document.getElementById(
+                "tableDialogButtons"
+            );
+
+        if (!container) {
+            return;
+        }
+
+        container.innerHTML = "";
+
+        const trumps = [
+            { value: "H", text: "♥ Kupa" },
+            { value: "S", text: "♠ Maça" },
+            { value: "D", text: "♦ Karo" },
+            { value: "C", text: "♣ Sinek" }
+        ];
+
+        trumps.forEach(trump => {
+
+            const btn =
+                document.createElement("button");
+
+            btn.className = "primary";
+
+            btn.textContent =
+                trump.text;
+
+            btn.onclick = () => {
+
+                selectTrump(
+                    trump.value
+                );
+
+                showToast(
+                    "Koz : " +
+                    trump.text
+                );
+            };
+
+            container.appendChild(btn);
+        });
+
+        return;
+    }
+
+
+    // ==================================================
+    // ONLINE — DİĞER 3 OYUNCU
+    // ==================================================
+
+    // Onlar sadece koz seçildiğini görecek.
+    // Koz butonları OLMAYACAK.
+
+    showTableDialog(
+        getSeatLabel(winner) +
+        " Koz Seçiyor",
+        "Koz seçimi bekleniyor...",
+        ""
+    );
+
+    const container =
+        document.getElementById(
+            "tableDialogButtons"
+        );
+
+    if (container) {
+        container.innerHTML = "";
+    }
+}
+
+window.openTrumpDialog =
+    openTrumpDialog;
+
+
+function canSeeTrumpDialog(){
+
+    return (
+        state.bid.winner !== null &&
+        state.viewSeat === state.bid.winner
+    );
+}
+
+function canControlTrump(){
+
+    return (
+        state.bid.winner !== null &&
+        state.viewSeat === state.bid.winner
+    );
+}
+
+window.canSeeTrumpDialog = canSeeTrumpDialog;
+window.canControlTrump = canControlTrump;
+
+
+/* =======================================================
+   ONLİNE YETKİ FONKSİYONLARI
+======================================================= */
+
+function canSeeSeat(targetSeat){
+
+const me = state.viewSeat;
+
+// Herkes kendi elini görür
+if(me === targetSeat)
+    return true;
+
+// Claim sırasında sadece ihaleyi alanın
+// eli herkese ekstra olarak açılır.
+// Diğer görünürlük kuralları aynen devam eder.
+if(
+    state.claimActive &&
+    state.bid.winner !== null &&
+    targetSeat === state.bid.winner
+){
+    return true;
+}
+
+// Ortak eli henüz açılmadıysa
+// herkes sadece kendi elini görür
+if(
+    state.bid.winner == null ||
+    !state.partnerHandOpen
+){
+    return me === targetSeat;
+}
+
+const bidder = state.bid.winner;
+const partner = getPartner(bidder);
+
+// İhaleyi alan ve ortağı
+// birbirlerinin ellerini görür
+if(
+    me === bidder ||
+    me === partner
+){
+    return (
+        targetSeat === bidder ||
+        targetSeat === partner
+    );
+}
+
+// Rakipler sadece ortağın elini görür
+return targetSeat === partner;
+
+}
+
+function canControlSeat(targetSeat){
+
+    const me = state.viewSeat;
+
+    if(state.bid.winner==null)
+        return me===targetSeat;
+
+    const bidder=state.bid.winner;
+    const partner=getPartner(bidder);
+
+    // İhaleyi alan
+    if(me===bidder){
+
+        return targetSeat===bidder || targetSeat===partner;
+
+    }
+
+    // Ortak hiçbir eli oynatamaz
+    if(me===partner){
+
+        return false;
+
+    }
+
+    // Rakipler sadece kendi ellerini oynatır
+    return me===targetSeat;
+
+}
+
+window.canSeeSeat = canSeeSeat;
+window.canControlSeat = canControlSeat;
+
+/* =======================================================
+   GAME LOGIC
+======================================================= */
+
+
+async function dealNewHand() {
+
+    resetDeal();
+
+    // Önce eski ortak eli kapansın
+    state.gameViewReady = false;
+    render();
+
+
+    const snapshot = cloneState();
+
+
+    if (
+        state.hands.some(
+            h => h.length
+        ) ||
+        state.currentTrick.length ||
+        state.completedTricks.length
+    ) {
+
+        state.redo = [];
+    }
+
+
+    // ==========================================
+    // KARTLARI DAĞIT
+    // ==========================================
+
+await playDealAnimation();
+
+state.dealNo++;
+
+
+// Yeni elde ortak eli tekrar gizle
+state.gameViewReady = false;
+
+
+// Yeni elin ihale state'ini sıfırla
+resetBid();
+
+
+console.log(
+    "BEFORE ONLINE DEAL SYNC:",
+    {
+        dealNo: state.dealNo,
+        hands: state.hands.map(
+            hand => hand.length
+        ),
+        cards: state.hands,
+        bid: state.bid
+    }
+);
+
+
+// Temizlenmiş yeni el state'ini herkese gönder
+if (state.onlineMode) {
+    await syncOnlineGameState();
+}
+
+
+    saveCurrentSnapshot(
+        snapshot,
+        false
+    );
+
+
+    if (
+        state.match.running
+    ) {
+
+        MatchController
+            .onDealFinished();
+    }
+
+
+    render();
+
+}
+
+
+async function playDealAnimation(){
+
+    // Boş eller göster
+    state.hands = [[], [], [], []];
+
+    render();
+
+    await new Promise(r => setTimeout(r, 180));
+
+    const deck = createDeck();
+
+    let index = 0;
+
+const dealPatterns = {
+    "4-3-3-3": [4, 3, 3, 3],
+    "3-2-2-2-2-2": [3, 2, 2, 2, 2, 2],
+    "4-4-5": [4, 4, 5],
+    "single": [1,1,1,1,1,1,1,1,1,1,1,1,1]
+};
+
+const rounds = dealPatterns[state.dealPattern] || [4, 3, 3, 3];
+
+    // İlk elde rastgele dağıtıcı seç
+    if(state.dealer == null){
+        state.dealer = Math.floor(Math.random() * 4);
+    }
+
+
+// Bu elde gerçekten dağıtan kişi
+state.currentDealer = state.dealer;
+
+// Mecburcu dağıtanın kendisidir
+state.mandatoryPlayer = state.currentDealer;
+
+// İhaleyi dağıtıcının sağındaki oyuncu açar
+state.bidStarter = (state.currentDealer + 3) % 4;
+
+
+
+    // Dağıtım sırası (dağıtıcının sağından başlar)
+const order = [];
+
+for(let i = 1; i <= 4; i++){
+
+    order.push((state.dealer - i + 4) % 4);
+
+}
+
+    for(const amount of rounds){
+
+        for(const player of order){
+
+            // O oyuncuya kartları ver
+            for(let i=0;i<amount;i++){
+
+                state.hands[player].push(deck[index++]);
+
+            }
+
+            // O oyuncunun kartlarını sırala
+            state.hands[player].sort(compareCards);
+
+            render();
+
+            const delay =
+    state.dealPattern === "single"
+        ? 180
+        : 280;
+
+await new Promise(r => setTimeout(r, delay));
+
+        }
+
+    }
+
+    // Sonraki elde dağıtıcı değişsin
+    state.dealer = (state.dealer + 3) % 4;
+// veya
+// state.dealer = (state.dealer - 1 + 4) % 4;
+
+console.log(
+    "DEAL FINISHED:",
+    {
+        dealNo: state.dealNo + 1,
+        dealer: state.currentDealer,
+        hands: state.hands.map(
+            hand => hand.length
+        )
+    }
+);
+
+}
+
+
+
+function resetDeal(){
+
+    state.partnerHandOpen = false;
+    state.trickStacks = [0, 0, 0, 0];  
+    state.claimUsed = false;
+    state.selectedTrump = "";
+    state.leader = 0;
+    state.currentTurn = 0;
+    state.currentTrick = [];
+    state.completedTricks = [];
+    state.scores = {
+        A:0,
+        B:0
+    };
+    state.history = [];
+    state.redo = [];
+    state.phase = "distribution";
+    state.winnerOfLastTrick = null;
+
+}
+
+
+function resetCurrentHand() {
+
+    const firstSnapshot = state.initialSnapshot || null;
+
+    if (!firstSnapshot) {
+        showToast("Önce yeni bir el dağıt.");
+        return;
+    }
+
+    restoreState(JSON.parse(JSON.stringify(firstSnapshot)));
+
+    showToast("El başlangıç durumuna döndü.");
+}
+
+
+
+
+
+
+function reallyStartGame() {
+
+    // ==========================================
+    // BU EL OYNANACAK
+    // ==========================================
+
+    state.phase = "playing";
+
+    // "Bu eli oynuyor musun?" kararı tamamlandı
+    state.bid.forcedSeven = false;
+
+    // İlk snapshot
+    state.initialSnapshot = cloneState();
+
+
+    // ==========================================
+    // ONLINE İSE HERKESE GÖNDER
+    // ==========================================
+
+    if (state.onlineMode) {
+
+        syncOnlineGameState();
+
+    }
+
+
+    // ==========================================
+    // EKRANI YENİLE
+    // ==========================================
+
+    render();
+
+}
+
+
+function startGame() {
+
+    // Önce koz seçilmiş mi?
+    if (!state.selectedTrump) {
+
+        showToast("Önce koz seçin.");
+
+        return;
+    }
+
+    // İhaleyi alan başlar
+    state.leader = state.bid.winner;
+
+    state.currentTurn = state.bid.winner;
+
+
+
+console.log("UNDERSEAT 7 DEBUG:", {
+    mandatoryRule: state.mandatoryRule,
+    currentBid: state.bid.currentBid,
+    winner: state.bid.winner,
+    forcedSeven: state.bid.forcedSeven,
+    selectedTrump: state.selectedTrump,
+    viewSeat: state.viewSeat
+});
+
+
+    // Mecburi 7 kontrolü
+const shouldAskForSeven =
+    state.bid.currentBid === 7 &&
+    (
+        state.bid.forcedSeven === true ||
+        state.mandatoryRule === "underSeat"
+    ) &&
+    state.bid.forcedSevenResolved !== true;
+
+    if (shouldAskForSeven) {
+
+        renderForcedSevenDialog();
+
+        return;
+    }
+
+    reallyStartGame();
+
+}
+
+  
+function isLegalPlay(player, card) {
+
+    if (state.phase !== "playing") return false;
+    if (player !== state.currentTurn) return false;
+
+    if (state.currentTrick.length === 0) return true;
+
+    const hand = state.hands[player];
+    const leadSuit = state.currentTrick[0].card.suit;
+
+    const leadCards = hand.filter(
+        c => c.suit === leadSuit
+    );
+
+    // Aynı renkten kart varsa
+   if (leadCards.length > 0) {
+
+    const trumpCut =
+        state.selectedTrump &&
+        leadSuit !== state.selectedTrump &&
+        state.currentTrick.some(
+            x => x.card.suit === state.selectedTrump
+        );
+
+    // Sadece farklı renk oynanmışken sonradan koz kesilmişse
+    // yükseltme zorunluluğu kalkar
+    if (!trumpCut) {
+
+        const highestLead = Math.max(
+            ...state.currentTrick
+                .filter(x => x.card.suit === leadSuit)
+                .map(x => x.card.value)
+        );
+
+        const higherLead = leadCards.filter(
+            c => c.value > highestLead
+        );
+
+        if (higherLead.length > 0) {
+            return (
+                card.suit === leadSuit &&
+                card.value > highestLead
+            );
+        }
+    }
+
+    return card.suit === leadSuit;
+}
+
+    // Koz tanımlı değilse istediğini atabilir
+    if (!state.selectedTrump) {
+        return true;
+    }
+
+    const trumpCards = hand.filter(
+        c => c.suit === state.selectedTrump
+    );
+
+    // Koz atmak zorunda
+    if (trumpCards.length > 0) {
+
+        const playedTrumps = state.currentTrick.filter(
+            x => x.card.suit === state.selectedTrump
+        );
+
+        // Masada koz varsa yükseltme mecburi
+        if (playedTrumps.length > 0) {
+
+            const highestTrump = Math.max(
+                ...playedTrumps.map(x => x.card.value)
+            );
+
+            const higherTrumps = trumpCards.filter(
+                c => c.value > highestTrump
+            );
+
+            if (higherTrumps.length > 0) {
+                return (
+                    card.suit === state.selectedTrump &&
+                    card.value > highestTrump
+                );
+            }
+        }
+
+        return card.suit === state.selectedTrump;
+    }
+
+    return true;
+}
+
+
+function playCard(player, cardId) {
+
+    if (state.trickAnimating) return;
+
+    const found = getHandIndexForCard(cardId);
+
+    if (!found) return;
+
+    // Kartın gerçek sahibi
+    const owner = found.player;
+
+    // Oyuncu sadece kendi sırasındaki eli oynayabilir
+    if (owner !== state.currentTurn) {
+        return;
+    }
+
+    const card = state.hands[owner][found.index];
+
+    // Yasal kart kontrolü
+    if (!isLegalPlay(owner, card)) {
+
+        showToast("Bu elde önce çıkan renge uymak gerekiyor.");
+
+        return;
+    }
+
+    state.redo = [];
+
+    state.history.push({
+        type: "play",
+        player: owner,
+        card: { ...card },
+        before: cloneLite()
+    });
+
+    state.hands[owner].splice(found.index, 1);
+
+    state.currentTrick.push({
+        player: owner,
+        card: { ...card }
+    });
+
+    // İlk 3 kart
+    if (state.currentTrick.length < 4) {
+
+        state.currentTurn = (owner + 3) % 4;
+
+        render();
+
+        return;
+    }
+
+    // =================================================
+    // DÖRDÜNCÜ KART ATILDI → ELİ BELİRLE
+    // =================================================
+
+    state.trickAnimating = true;
+
+    render();
+
+    setTimeout(() => {
+
+        const winner = determineTrickWinner(
+            state.currentTrick,
+            state.selectedTrump
+        );
+
+        state.completedTricks.push({
+
+            leader: state.leader,
+
+            winner,
+
+            trump: state.selectedTrump,
+
+            cards: state.currentTrick.map(x => ({
+                ...x.card
+            }))
+
+        });
+
+        state.scores[TEAM_OF(winner)]++;
+
+        state.trickStacks[winner]++;
+
+        state.winnerOfLastTrick = winner;
+
+        state.history.push({
+
+            type: "trick",
+
+            winner,
+
+            trick: state.currentTrick.map(x => ({
+                ...x
+            }))
+
+        });
+
+        state.currentTrick = [];
+
+        state.leader = winner;
+
+        state.currentTurn = winner;
+
+        if (isDealOver()) {
+
+            finishDeal();
+
+        }
+
+        state.trickAnimating = false;
+
+        render();
+
+    }, 1000);
+
+}
+
+
+function finishDeal(){
+
+    calculateMatchScore();
+
+    addScoreTableRow();
+
+    checkMatchWinner();
+
+    state.phase = "finished";
+
+    render();
+
+    if(state.match.running){
+
+        MatchController.onHandFinished();
+
+    }
+
+}
+
+
+function finishForcedSevenRefuse(){
+
+console.log("FINISH REFUSE ENTERED", {
+    viewSeat: state.viewSeat,
+    winner: state.bid.winner,
+    matchRunning: state.match.running
+});
+
+    // İhaleyi alan takım
+    const bidderTeam =
+        TEAM_OF(state.bid.winner);
+
+    // Rakip takım
+    const opponentTeam =
+        bidderTeam === "A"
+            ? "B"
+            : "A";
+
+// Kahvehane kuralı
+state.matchScore[bidderTeam] -= 7;
+state.matchScore[opponentTeam] += 7;
+
+// El skor tablosu
+state.scores[bidderTeam] = 0;
+state.scores[opponentTeam] = 7;
+
+state.scoreHistory.push({
+    handNo: state.dealNo,
+    A: state.matchScore.A,
+    B: state.matchScore.B
+});
+
+// 7 kararı tamamlandı
+state.bid.forcedSeven = false;
+state.bid.forcedSevenResolved = true;
+
+addScoreTableRow();
+
+render();
+
+if (state.onlineMode) {
+    syncOnlineGameState();
+}
+
+console.log("BEFORE CHECK MATCH WINNER", {
+    matchRunning: state.match.running
+});
+    // Maç bitmiş mi?
+    checkMatchWinner();
+
+if (
+    state.match.running ||
+    state.onlineMode
+) {
+
+console.log(
+    "FORCED SEVEN → ON HAND FINISHED",
+    {
+        viewSeat: state.viewSeat,
+        winner: state.bid.winner,
+        onlineMode: state.onlineMode,
+        matchRunning: state.match.running
+    }
+);
+    MatchController.onHandFinished();
+
+}
+
+}
+
+
+  function determineTrickWinner(trick, trump) {
+    const leadSuit = trick[0].card.suit;
+    let candidates = trick.map(t => ({...t}));
+
+    const trumpCards = trump ? candidates.filter(t => t.card.suit === trump) : [];
+    if (trump && trumpCards.length) {
+      candidates = trumpCards;
+    } else {
+      candidates = candidates.filter(t => t.card.suit === leadSuit);
+    }
+    candidates.sort((a, b) => a.card.value - b.card.value);
+    return candidates[candidates.length - 1].player;
+  }
+
+  function isDealOver() {
+    return state.hands.every(h => h.length === 0) && state.currentTrick.length === 0;
+  }
+
+
+/* =======================================================
+   CLAIM SYSTEM
+======================================================= */
+
+function startClaimVote(){
+
+    state.claimActive = true;
+
+    state.claimYesCount = 0;
+
+    state.claimVotes = {
+        0:null,
+        1:null,
+        2:null,
+        3:null
+    };
+
+}
+
+function finishClaimVote(){
+
+    state.claimActive = false;
+
+    state.claimYesCount = 0;
+
+    state.claimVotes = {
+        0:null,
+        1:null,
+        2:null,
+        3:null
+    };
+
+}
+
+function cancelClaimVote(){
+
+    state.claimActive = false;
+
+    state.claimYesCount = 0;
+
+    state.claimVotes = {
+        0:null,
+        1:null,
+        2:null,
+        3:null
+    };
+
+}
+
+
+/* =======================================================
+   CLAIM OYLAMA
+======================================================= */
+
+function voteClaim(player, accept){
+
+    if(!state.claimActive)
+        return;
+
+// Sadece rakip oyuncular Claim'e cevap verebilir
+if(
+    state.bid.winner === null ||
+    TEAM_OF(player) === TEAM_OF(state.bid.winner)
+){
+    return;
+}
+    // Aynı oyuncu ikinci kez oy veremez
+    if(state.claimVotes[player] !== null)
+        return;
+
+    state.claimVotes[player] = accept;
+
+    // =========================================
+    // HAYIR → CLAIM HEMEN REDDEDİLİR
+    // =========================================
+
+    if(accept === false){
+
+        cancelClaimVote();
+
+        hideTableDialog();
+
+        showToast("Claim reddedildi.");
+
+        render();
+
+        return;
+    }
+
+    // =========================================
+    // EVET
+    // =========================================
+
+    state.claimYesCount++;
+
+    // İki rakip de EVET dediyse
+    if(state.claimYesCount >= 2){
+
+        finishClaimVote();
+
+        hideTableDialog();
+
+        finishClaim();
+
+        return;
+    }
+
+    // İlk EVET sonrası:
+    // Claim devam eder.
+    // Diğer rakibin cevabı beklenir.
+
+    render();
+
+}
+
+
+/* =======================================================
+   CLAIM TEKLİFİ
+======================================================= */
+
+function openClaimDialog(){
+
+    showTableDialog(
+        "CLAIM",
+        "Teklifinizi seçin",
+        ""
+    );
+
+    const container =
+        document.getElementById("tableDialogButtons");
+
+    container.innerHTML = "";
+
+    const played =
+        state.scores.A + state.scores.B;
+
+    const remaining =
+        13 - played;
+
+    // Kalan ellerin tamamını alma
+    createClaimButton(
+        container,
+        0,
+        "Eliniz Yok"
+    );
+
+    // Rakibe 1-3 el bırakma
+    for(
+        let give = 1;
+        give <= Math.min(3, remaining);
+        give++
+    ){
+
+        createClaimButton(
+            container,
+            give,
+            `Size ${give} El`
+        );
+
+    }
+
+    // Vazgeç
+    const cancel =
+        document.createElement("button");
+
+    cancel.className = "pass";
+    cancel.textContent = "Vazgeç";
+
+    cancel.onclick = () => {
+
+        hideTableDialog();
+
+    };
+
+    container.appendChild(cancel);
+
+}
+
+
+/* =======================================================
+   CLAIM TEKLİF BUTONU
+======================================================= */
+
+function createClaimButton(
+    container,
+    give,
+    text
+){
+
+    const btn =
+        document.createElement("button");
+
+    btn.className = "primary";
+    btn.textContent = text;
+
+    btn.onclick = () => {
+
+        state.claimOffer = give;
+
+        // Claim başladı
+        startClaimVote();
+
+        hideTableDialog();
+
+        // Claim sırasında ihalecinin eli herkese açılır
+        render();
+
+        openClaimAnswerDialog();
+
+    };
+
+    container.appendChild(btn);
+
+}
+
+
+/* =======================================================
+   CLAIM CEVAP PENCERESİ
+======================================================= */
+
+function openClaimAnswerDialog(){
+
+const winner = state.bid.winner;
+
+if(winner === null || winner === undefined)
+    return;
+
+const mySeat = state.viewSeat;
+const myTeam = TEAM_OF(mySeat);
+const bidTeam = TEAM_OF(winner);
+
+// İhaleyi alan takım Claim'e cevap veremez
+if(myTeam === bidTeam)
+    return;
+
+// Aynı oyuncu daha önce oy verdiyse tekrar cevap veremez
+if(
+    state.claimVotes &&
+    state.claimVotes[mySeat] !== null
+){
+    return;
+}
+
+const texts = [
+    "Kalan elleri alıyorum.",
+    "Size 1 el bırakıyorum.",
+    "Size 2 el bırakıyorum.",
+    "Size 3 el bırakıyorum."
+];
+
+showTableDialog(
+    getSeatLabel(winner) + " Claim Yaptı",
+    texts[state.claimOffer],
+    ""
+);
+
+const container =
+    document.getElementById("tableDialogButtons");
+
+container.innerHTML = "";
+
+// EVET
+const yesBtn =
+    document.createElement("button");
+
+yesBtn.className = "primary";
+yesBtn.textContent = "Evet";
+
+yesBtn.onclick = () => {
+
+    state.claimUsed = true;
+
+    hideTableDialog();
+
+    voteClaim(
+        mySeat,
+        true
+    );
+
+};
+
+container.appendChild(yesBtn);
+
+// HAYIR
+const noBtn =
+    document.createElement("button");
+
+noBtn.className = "danger";
+noBtn.textContent = "Hayır";
+
+noBtn.onclick = () => {
+
+    state.claimUsed = true;
+
+    hideTableDialog();
+
+    voteClaim(
+        mySeat,
+        false
+    );
+
+};
+
+container.appendChild(noBtn);
+
+}
+
+window.openClaimAnswerDialog = openClaimAnswerDialog;
+
+
+/* =======================================================
+   CLAIM BUTONU
+======================================================= */
+
+function onClaimClick(){
+
+    openClaimDialog();
+
+}
+
+
+/* =======================================================
+   CLAIM SONUCU
+======================================================= */
+
+function finishClaim(){
+
+    state.claimActive = false;
+
+    const bidTeam =
+        TEAM_OF(state.bid.winner);
+
+    const otherTeam =
+        bidTeam === "A"
+            ? "B"
+            : "A";
+
+    const played =
+        state.scores.A +
+        state.scores.B;
+
+    const remaining =
+        13 - played;
+
+    const give =
+        state.claimOffer;
+
+    const take =
+        remaining - give;
+
+    state.scores[bidTeam] += take;
+
+    state.scores[otherTeam] += give;
+
+    // Claim kabul edildi → yeni ele geç
+    finishDeal();
+
+}
+
+
+/* =======================================================
+   CLAIM BUTONU RENDER
+======================================================= */
+
+function renderClaimButton(){
+
+for(let i = 1; i <= 4; i++){
+
+    const slot =
+        document.getElementById("claimSlot" + i);
+
+    if(slot){
+        slot.innerHTML = "";
+    }
+
+}
+
+if(
+    state.bid.winner === null ||
+    state.bid.winner === undefined
+){
+    return;
+}
+
+if(!canClaim()){
+    return;
+}
+
+if(state.claimActive){
+    return;
+}
+
+const winner = state.bid.winner;
+
+// Claim butonunu sadece ihaleyi alan görebilir
+if(state.viewSeat !== winner){
+    return;
+}
+
+const slot =
+    document.getElementById(
+        "claimSlot" + (winner + 1)
+    );
+
+if(!slot)
+    return;
+
+const button =
+    document.createElement("button");
+
+button.textContent = "🤝 Claim";
+button.className = "claim-player-btn";
+
+button.onclick = onClaimClick;
+
+slot.appendChild(button);
+
+}
+
+
+/* =======================================================
+   KOZ ADI
+======================================================= */
+
+function trumpName(trump){
+
+    switch(trump){
+
+        case "S":
+            return "Maça";
+
+        case "H":
+            return "Kupa";
+
+        case "D":
+            return "Karo";
+
+        case "C":
+            return "Sinek";
+
+        default:
+            return "-";
+
+    }
+
+}
+
+
+/* =======================================================
+   GLOBAL TEST / ONLINE ERİŞİM
+======================================================= */
+
+window.voteClaim = voteClaim;
+window.startClaimVote = startClaimVote;
+window.finishClaimVote = finishClaimVote;
+window.cancelClaimVote = cancelClaimVote;
+window.openClaimDialog = openClaimDialog;
+/* =======================================================
+   RENDER SYSTEM
+======================================================= */
+
+function render(){
+
+    renderTop();
+
+    for(let i=0;i<4;i++) renderHand(i);
+
+renderTrickGrid();
+renderTrickStacks();
+renderClaimButton();
+renderScoreTable();
+
+saveAppData();
+
+    el("targetScore").textContent = state.matchTarget;
+    el("dealerInfo").textContent =
+        "Dağıtan : " + getSeatLabel(state.currentDealer);
+
+    //--------------------------------
+    // Mecburcu
+    //--------------------------------
+
+    let mandatoryText = "-";
+
+    if(state.mandatoryRule === "none"){
+
+        mandatoryText = "Yok";
+
+    }else{
+
+        let seat = state.mandatoryPlayer;
+
+        if(state.mandatoryRule === "underSeat" &&
+           state.currentDealer !== null){
+
+            seat = {
+                0:3,
+                3:2,
+                2:1,
+                1:0
+            }[state.currentDealer];
+
+        }
+
+        if(seat != null)
+            mandatoryText = getSeatLabel(seat);
+
+    }
+
+    el("mandatoryInfo").textContent =
+        "Mecburcu : " + mandatoryText;
+
+//--------------------------------
+// İhale
+//--------------------------------
+
+el("bidInfo").textContent =
+    "İhale : " +
+    (
+        state.bid.winner == null
+            ? "-"
+            : getSeatLabel(state.bid.winner) +
+              " - " +
+              state.bid.currentBid +
+              " dedi"
+    );
+
+    //--------------------------------
+    // Koz
+    //--------------------------------
+
+    el("trumpInfo").textContent =
+        "Koz : " +
+        (state.selectedTrump
+            ? trumpName(state.selectedTrump)
+            : "-");
+
+}
+
+window.render = render;
+
+function canClaim(){
+
+    // En az 5 el tamamlanmış olmalı
+    if(state.completedTricks.length < 5){
+        return false;
+    }
+
+    // Claim daha önce kullanılmışsa tekrar kullanılamaz
+    if(state.claimUsed){
+        return false;
+    }
+
+    // İhaleyi alan oyuncu olmalı
+    if(
+        state.bid.winner === null ||
+        state.bid.winner === undefined
+    ){
+        return false;
+    }
+
+    return true;
+}
+
+window.canClaim = canClaim;
+
+
+
+function renderHand(playerIndex){
+
+    const handEl=el(`hand${playerIndex+1}`);
+    handEl.innerHTML="";
+
+    const hand=state.hands[playerIndex]
+        .slice()
+        .sort(compareCards);
+
+    // Eli göremiyorsa kart arkası göster
+    if(!canSeeSeat(playerIndex)){
+
+        for(let i=0;i<hand.length;i++){
+
+            const back=document.createElement("div");
+            back.className=`card-back ${state.cardBackTheme}`;
+            handEl.appendChild(back);
+
+        }
+
+        el(`count${playerIndex+1}`).textContent=`${hand.length} kart`;
+        return;
+
+    }
+
+    const legalSuit=currentLeadSuit();
+
+    const canFollow=
+        state.hands[playerIndex]
+        .some(c=>c.suit===legalSuit);
+
+    let previousSuit=null;
+
+    for(const card of hand){
+
+        if(previousSuit && previousSuit!==card.suit){
+
+            const spacer=document.createElement("div");
+            spacer.style.width="20px";
+            spacer.style.height="1px";
+            handEl.appendChild(spacer);
+
+        }
+
+        previousSuit=card.suit;
+
+        const btn=document.createElement("button");
+        btn.className=`card suit-${card.suit}`;
+
+        btn.innerHTML=`
+            <div class="corner">
+                <div class="rank">${card.rank}</div>
+            </div>
+
+            <div class="suit">
+                ${SUIT_SYMBOL[card.suit]}
+            </div>
+
+            <div class="corner" style="align-items:flex-end;">
+                <div class="rank">${card.rank}</div>
+            </div>
+        `;
+
+        const legal=isLegalPlay(playerIndex,card);
+
+        const controlled=
+            state.phase==="playing" &&
+            state.currentTurn===playerIndex &&
+            canControlSeat(playerIndex);
+
+        if(controlled && legal){
+
+            btn.classList.add("playable");
+
+        }
+
+        btn.disabled=!(controlled && legal);
+
+        btn.title=legal
+            ? "Oyna"
+            : (
+                !controlled
+                    ? "Sıra değil"
+                    : (
+                        canFollow
+                            ? "Önce çıkan renge uymalısın"
+                            : "Oynanabilir"
+                    )
+            );
+
+        btn.onclick=()=>playCard(playerIndex,card.id);
+
+        handEl.appendChild(btn);
+
+    }
+
+    el(`count${playerIndex+1}`).textContent=
+        `${state.hands[playerIndex].length} kart`;
+
+    el(`seat${playerIndex+1}`).classList.toggle(
+        "current-turn",
+        state.phase==="playing" &&
+        playerIndex===state.currentTurn
+    );
+
+    el(`seatMeta${playerIndex+1}`).textContent="";
+
+}
+
+ function renderTrickGrid() {
+    ui.trickGrid.innerHTML = "";
+
+    const positions = [
+        "1 / 2", // Kuzey
+        "2 / 3", // Doğu
+        "3 / 2", // Güney
+        "2 / 1"  // Batı
+    ];
+    for (let i = 0; i < 4; i++) {
+      const slot = document.createElement("div");
+      slot.className = "trick-slot";
+      slot.style.gridArea = positions[i];
+      if (state.currentTrick.length && i === state.leader) slot.classList.add("leader");
+      if (state.currentTrick.some(x => x.player === i)) slot.classList.add("current");
+      if (state.winnerOfLastTrick === i) slot.classList.add("winner");
+
+      const played = state.currentTrick.find(x => x.player === i);
+slot.innerHTML = `
+    <div class="played ${played ? cardClass(played.card) : ''}">
+        ${
+            played
+            ? `<div class="card small suit-${played.card.suit}" style="margin:0 auto; pointer-events:none; cursor:default;">
+                <div class="corner"><div class="rank">${played.card.rank}</div></div>
+                <div class="suit">${SUIT_SYMBOL[played.card.suit]}</div>
+                <div class="corner" style="align-items:flex-end;"><div class="rank">${played.card.rank}</div></div>
+            </div>`
+            : "<div class='mini'>Bekliyor</div>"
+        }
+    </div>
+`;
+
+
+      ui.trickGrid.appendChild(slot);
+    }
+  }
+
+function renderTop() {
+
+    const scoreA =
+        `${getSeatLabel(0)} & ${getSeatLabel(2)}: ${state.scores.A}`;
+
+    const scoreB =
+        `${getSeatLabel(1)} & ${getSeatLabel(3)}: ${state.scores.B}`;
+
+    ui.teamScoreA.textContent = scoreA;
+    ui.teamScoreB.textContent = scoreB;
+
+    ui.teamScoreA2.textContent = scoreA;
+    ui.teamScoreB2.textContent = scoreB;
+}
+
+
+/* =======================================================
+   RENDER MODE
+======================================================= */
+
+function renderTrickStacks(){
+    for(let i=1;i<=4;i++){
+        const stack = el("trickStack"+i);
+        if(!stack) continue;
+        stack.innerHTML = "";
+        const count = state.trickStacks[i-1];
+        for(let k=0;k<count;k++){
+            stack.innerHTML += `
+                <div class="card-back ${state.cardBackTheme}"></div>
+            `;
+        }
+    }
+}
+
+/* =======================================================
+   UTILITY FUNCTIONS
+======================================================= */
+
+function addScoreTableRow(){
+
+    const handNo = state.match.running
+        ? state.match.handNo
+        : state.dealNo;
+
+    const tbody =
+        document.getElementById("scoreTableBody");
+
+    const tr =
+        document.createElement("tr");
+
+    // İleride tekrar oynatma için
+    tr.dataset.handNo = state.match.handNo;
+
+    tr.innerHTML = `
+        <td>${handNo}</td>
+        <td>${state.matchScore.A}</td>
+        <td>${state.matchScore.B}</td>
+    `;
+
+    tbody.appendChild(tr);
+
+    //--------------------------------
+    // Son ele otomatik kaydır
+    //--------------------------------
+
+    const wrap =
+        document.querySelector(".score-table-wrap");
+
+    wrap.scrollTop =
+        wrap.scrollHeight;
+
+}
+
+
+function renderScoreTable(){
+
+    const tbody =
+        document.getElementById("scoreTableBody");
+
+    tbody.innerHTML = "";
+
+    for(const row of state.scoreHistory){
+
+        const tr =
+            document.createElement("tr");
+
+        tr.dataset.handNo = row.handNo;
+
+        tr.innerHTML = `
+            <td>${row.handNo}</td>
+            <td>${row.A}</td>
+            <td>${row.B}</td>
+        `;
+
+        tbody.appendChild(tr);
+    }
+
+    //--------------------------------
+    // Son ele otomatik kaydır
+    //--------------------------------
+
+    const wrap =
+        document.querySelector(".score-table-wrap");
+
+    wrap.scrollTop =
+        wrap.scrollHeight;
+}
+
+
+
+
+function showToast(text) {
+    ui.toast.textContent = text;
+    ui.toast.classList.add("show");
+
+    clearTimeout(showToast._t);
+
+    showToast._t = setTimeout(() => {
+        ui.toast.classList.remove("show");
+    }, 1800);
+}
+
+
+  function saveCurrentSnapshot(prevSnapshot, notify = true) {
+    state.initialSnapshot = cloneState();
+    if (notify) showToast("El başlangıç olarak kaydedildi.");
+  }
+
+
+
+function getSeatLabel(i) {
+  return el(`name${i + 1}`).textContent || PLAYER_POSITIONS[i];
+}
+
+
+function escapeHtml(str) {
+    return String(str).replace(
+        /[&<>"']/g,
+        s => ({
+            '&':'&amp;',
+            '<':'&lt;',
+            '>':'&gt;',
+            '"':'&quot;',
+            "'":"&#39;"
+        }[s])
+    );
+}
+
+
+
+
+  function restoreFromLite(lite) {
+    state.hands = lite.hands.map(h => h.map(c => ({...c})));
+    state.selectedTrump = lite.selectedTrump;
+    state.leader = lite.leader;
+    state.currentTurn = lite.currentTurn;
+    state.currentTrick = lite.currentTrick.map(x => ({...x}));
+    state.completedTricks = lite.completedTricks.map(t => ({
+      leader: t.leader,
+      winner: t.winner,
+      trump: t.trump,
+      cards: t.cards.map(c => ({...c}))
+    }));
+    state.phase = lite.phase;
+    state.winnerOfLastTrick = lite.winnerOfLastTrick;
+    state.scores = { ...lite.scores };
+
+  }
+
+
+function applyOnlineGameState(gameState) {
+
+    if (!gameState) {
+        return;
+    }
+
+    console.log(
+        "ONLINE GAME STATE RECEIVED:",
+        gameState
+    );
+
+    // ==================================================
+    // ONLINE MOD
+    // ==================================================
+
+    state.onlineMode = true;
+
+
+    // ==================================================
+    // TEMEL OYUN STATE
+    // ==================================================
+
+    if (Array.isArray(gameState.hands)) {
+
+        state.hands =
+            gameState.hands.map(hand =>
+                hand.map(card => ({
+                    ...card
+                }))
+            );
+    }
+
+    console.log(
+        "ONLINE HAND COUNTS:",
+        state.hands.map(hand => hand.length)
+    );
+
+
+    if (gameState.selectedTrump !== undefined) {
+
+        state.selectedTrump =
+            gameState.selectedTrump;
+    }
+
+
+    // ==================================================
+    // EL GÖRÜNÜRLÜĞÜ
+    // ==================================================
+
+    if (
+        gameState.partnerHandOpen !== undefined
+    ) {
+
+        state.partnerHandOpen =
+            gameState.partnerHandOpen;
+    }
+
+
+    if (
+        gameState.gameViewReady !== undefined
+    ) {
+
+        state.gameViewReady =
+            gameState.gameViewReady;
+    }
+
+
+    // ==================================================
+    // LEADER
+    // ==================================================
+
+    if (
+        gameState.leader !== undefined
+    ) {
+
+        state.leader =
+            gameState.leader;
+    }
+
+
+    // ==================================================
+    // CURRENT TURN
+    // ==================================================
+
+    if (
+        gameState.currentTurn !== undefined
+    ) {
+
+        state.currentTurn =
+            gameState.currentTurn;
+    }
+
+
+    // ==================================================
+    // CURRENT TRICK
+    // ==================================================
+
+    if (
+        Array.isArray(
+            gameState.currentTrick
+        )
+    ) {
+
+        state.currentTrick =
+            gameState.currentTrick.map(item => ({
+
+                ...item,
+
+                card:
+                    item.card
+                        ? {
+                            ...item.card
+                        }
+                        : item.card
+
+            }));
+    }
+
+
+    // ==================================================
+    // COMPLETED TRICKS
+    // ==================================================
+
+    if (
+        Array.isArray(
+            gameState.completedTricks
+        )
+    ) {
+
+        state.completedTricks =
+            gameState.completedTricks.map(
+                trick => ({
+
+                    leader:
+                        trick.leader,
+
+                    winner:
+                        trick.winner,
+
+                    trump:
+                        trick.trump,
+
+                    cards:
+                        Array.isArray(
+                            trick.cards
+                        )
+
+                            ? trick.cards.map(
+                                card => ({
+                                    ...card
+                                })
+                            )
+
+                            : []
+
+                })
+            );
+    }
+
+
+    // ==================================================
+    // PHASE
+    // ==================================================
+
+    if (
+        gameState.phase !== undefined
+    ) {
+
+        state.phase =
+            gameState.phase;
+    }
+
+
+    // ==================================================
+    // SON ELİ ALAN
+    // ==================================================
+
+    if (
+        gameState.winnerOfLastTrick !== undefined
+    ) {
+
+        state.winnerOfLastTrick =
+            gameState.winnerOfLastTrick;
+    }
+
+
+    // ==================================================
+    // SKOR
+    // ==================================================
+
+    if (gameState.scores) {
+
+        state.scores = {
+
+            ...state.scores,
+
+            ...gameState.scores
+
+        };
+    }
+
+
+    // ==================================================
+    // MAÇ SKORU
+    // ==================================================
+
+if (gameState.matchScore) {
+
+    state.matchScore = {
+
+        ...state.matchScore,
+
+        ...gameState.matchScore
+
+    };
+}
+
+if (Array.isArray(gameState.scoreHistory)) {
+
+    state.scoreHistory = [
+        ...gameState.scoreHistory
+    ];
+}
+
+
+    // ==================================================
+    // EL / DAĞIT BİLGİLERİ
+    // ==================================================
+
+    if (
+        gameState.dealNo !== undefined
+    ) {
+
+        state.dealNo =
+            gameState.dealNo;
+    }
+
+
+    if (
+        gameState.deckSeed !== undefined
+    ) {
+
+        state.deckSeed =
+            gameState.deckSeed;
+    }
+
+
+    if (
+        gameState.bidStarter !== undefined
+    ) {
+
+        state.bidStarter =
+            gameState.bidStarter;
+    }
+
+if (
+    gameState.dealer !== undefined
+) {
+
+    state.dealer =
+        gameState.dealer;
+}
+
+
+    if (
+        gameState.currentDealer !== undefined
+    ) {
+
+        state.currentDealer =
+            gameState.currentDealer;
+    }
+
+
+    if (
+        gameState.mandatoryPlayer !== undefined
+    ) {
+
+        state.mandatoryPlayer =
+            gameState.mandatoryPlayer;
+    }
+
+
+    // ==================================================
+    // MECBURCU KURALI
+    // ==================================================
+
+    if (
+        gameState.mandatoryRule !== undefined
+    ) {
+
+        state.mandatoryRule =
+            gameState.mandatoryRule;
+    }
+
+
+    // ==================================================
+    // İHALE STATE
+    // ==================================================
+
+    if (gameState.bid) {
+
+        state.bid = {
+
+            ...state.bid,
+
+            ...gameState.bid,
+
+
+            passed:
+
+                Array.isArray(
+                    gameState.bid.passed
+                )
+
+                    ? [
+                        ...gameState.bid.passed
+                    ]
+
+                    : state.bid.passed,
+
+
+            activePlayers:
+
+                Array.isArray(
+                    gameState.bid.activePlayers
+                )
+
+                    ? [
+                        ...gameState.bid.activePlayers
+                    ]
+
+                    : state.bid.activePlayers,
+
+
+            hasBid:
+
+                Array.isArray(
+                    gameState.bid.hasBid
+                )
+
+                    ? [
+                        ...gameState.bid.hasBid
+                    ]
+
+                    : state.bid.hasBid,
+
+
+            bids:
+
+                Array.isArray(
+                    gameState.bid.bids
+                )
+
+                    ? [
+                        ...gameState.bid.bids
+                    ]
+
+                    : state.bid.bids,
+
+
+            bidHistory:
+
+                Array.isArray(
+                    gameState.bid.bidHistory
+                )
+
+                    ? gameState.bid.bidHistory.map(
+                        x => ({
+                            ...x
+                        })
+                    )
+
+                    : state.bid.bidHistory
+
+        };
+    }
+
+
+    // ==================================================
+    // ONLINE İHALE / KOZ / 7 KARARI
+    // ==================================================
+
+    if (
+        state.bid &&
+        state.bid.finished === true
+    ) {
+
+        // ----------------------------------------------
+        // İHALE BİTTİ
+        // ----------------------------------------------
+
+        hideTableDialog();
+
+
+        console.log(
+            "ONLINE BID FINISHED:",
+            {
+                winner:
+                    state.bid.winner,
+
+                bid:
+                    state.bid.currentBid,
+
+                viewSeat:
+                    state.viewSeat,
+
+                mandatoryRule:
+                    state.mandatoryRule
+            }
+        );
+
+
+        // ----------------------------------------------
+        // KOZ HENÜZ SEÇİLMEDİ
+        // ----------------------------------------------
+
+        if (
+            state.bid.winner !== null &&
+            !state.selectedTrump
+        ) {
+
+            // Sadece ihaleyi alan oyuncu koz seçer
+            if (
+                state.viewSeat ===
+                state.bid.winner
+            ) {
+
+                console.log(
+                    "ONLINE TRUMP DIALOG OPEN:",
+                    {
+                        winner:
+                            state.bid.winner,
+
+                        viewSeat:
+                            state.viewSeat
+                    }
+                );
+
+                renderTrumpDialog();
+            }
+        }
+
+
+        // ----------------------------------------------
+        // KOZ SEÇİLDİ
+        // ----------------------------------------------
+
+        if (
+            state.bid.winner !== null &&
+            state.selectedTrump
+        ) {
+
+            // ------------------------------------------
+            // 7 KARARI
+            // ------------------------------------------
+
+const shouldAskForSeven =
+    state.bid.currentBid === 7 &&
+    (
+        state.bid.forcedSeven === true ||
+        state.mandatoryRule === "underSeat"
+    ) &&
+    state.bid.forcedSevenResolved !== true;
+
+
+            console.log(
+                "SEVEN DEBUG:",
+                {
+                    mandatoryRule:
+                        state.mandatoryRule,
+
+                    currentBid:
+                        state.bid.currentBid,
+
+                    forcedSeven:
+                        state.bid.forcedSeven,
+
+                    winner:
+                        state.bid.winner,
+
+                    viewSeat:
+                        state.viewSeat,
+
+                    selectedTrump:
+                        state.selectedTrump,
+
+                    shouldAskForSeven:
+                        shouldAskForSeven
+                }
+            );
+
+
+            // ------------------------------------------
+            // SADECE İHALE SAHİBİ GÖRÜR
+            // ------------------------------------------
+
+            if (
+                shouldAskForSeven &&
+                state.viewSeat ===
+                state.bid.winner
+            ) {
+
+                console.log(
+                    "ONLINE FORCED SEVEN DIALOG OPEN:",
+                    {
+                        winner:
+                            state.bid.winner,
+
+                        viewSeat:
+                            state.viewSeat,
+
+                        mandatoryRule:
+                            state.mandatoryRule,
+
+                        currentBid:
+                            state.bid.currentBid
+                    }
+                );
+
+                renderForcedSevenDialog();
+            }
+        }
+
+
+    } else if (
+        state.bid &&
+        state.bid.finished !== true &&
+        state.bid.currentPlayer !== null &&
+        state.bid.currentPlayer !== undefined
+    ) {
+
+        // ==================================================
+        // İHALE DEVAM EDİYOR
+        // ==================================================
+
+        console.log(
+            "ONLINE BID UPDATE:",
+            {
+                currentPlayer:
+                    state.bid.currentPlayer,
+
+                currentBid:
+                    state.bid.currentBid,
+
+                winner:
+                    state.bid.winner,
+
+                viewSeat:
+                    state.viewSeat
+            }
+        );
+
+
+        showTableDialog(
+            "",
+            "",
+            ""
+        );
+
+
+        renderBidOptions();
+    }
+
+
+    // ==================================================
+    // KOZ SEÇİMİ GELDİ
+    // ==================================================
+
+    if (
+        state.selectedTrump &&
+        state.bid &&
+        state.bid.winner !== null
+    ) {
+
+        state.leader =
+            state.bid.winner;
+
+        state.currentTurn =
+            state.bid.winner;
+
+
+        console.log(
+            "ONLINE TRUMP APPLIED:",
+            {
+                trump:
+                    state.selectedTrump,
+
+                winner:
+                    state.bid.winner,
+
+                partnerHandOpen:
+                    state.partnerHandOpen,
+
+                gameViewReady:
+                    state.gameViewReady
+            }
+        );
+    }
+
+
+    // ==================================================
+    // EKRANI YENİLE
+    // ==================================================
+
+    render();
+
+
+    // ==================================================
+    // DEBUG
+    // ==================================================
+
+    console.log(
+        "ONLINE GAME STATE APPLIED:",
+        {
+
+            currentTurn:
+                state.currentTurn,
+
+            leader:
+                state.leader,
+
+            selectedTrump:
+                state.selectedTrump,
+
+            partnerHandOpen:
+                state.partnerHandOpen,
+
+            gameViewReady:
+                state.gameViewReady,
+
+            phase:
+                state.phase,
+
+            scores:
+                state.scores,
+
+            mandatoryRule:
+                state.mandatoryRule,
+
+            bidCurrentPlayer:
+                state.bid
+                    ? state.bid.currentPlayer
+                    : null,
+
+            bidCurrentBid:
+                state.bid
+                    ? state.bid.currentBid
+                    : null,
+
+            bidWinner:
+                state.bid
+                    ? state.bid.winner
+                    : null,
+
+            forcedSeven:
+                state.bid
+                    ? state.bid.forcedSeven
+                    : null
+        }
+    );
+}
+
+
+window.applyOnlineGameState =
+    applyOnlineGameState;
+
+
+  function cloneState() {
+    return {
+      dealNo: state.dealNo,
+      deckSeed: state.deckSeed,
+      hands: state.hands.map(h => h.map(c => ({...c}))),
+      selectedTrump: state.selectedTrump,
+      leader: state.leader,
+      currentTurn: state.currentTurn,
+      currentTrick: state.currentTrick.map(x => ({...x})),
+      completedTricks: state.completedTricks.map(t => ({
+      leader: t.leader,
+      winner: t.winner,
+      trump: t.trump,
+      cards: t.cards.map(c => ({...c}))
+      })),
+      history: state.history.slice(),
+      redo: state.redo.slice(),
+      phase: state.phase,
+      winnerOfLastTrick: state.winnerOfLastTrick,
+      scores: { ...state.scores },
+      trickStacks: [...state.trickStacks]
+    };
+  }
+
+  function restoreState(snapshot) {
+    state.dealNo = snapshot.dealNo;
+    state.deckSeed = snapshot.deckSeed;
+    state.hands = snapshot.hands.map(h => h.map(c => ({...c})));
+    state.selectedTrump = snapshot.selectedTrump;
+    state.leader = snapshot.leader;
+    state.currentTurn = snapshot.currentTurn;
+    state.currentTrick = snapshot.currentTrick.map(x => ({...x}));
+    state.completedTricks = snapshot.completedTricks.map(t => ({
+    leader: t.leader,
+    winner: t.winner,
+    trump: t.trump,
+    cards: t.cards.map(c => ({...c}))
+    }));
+    state.history = snapshot.history.slice();
+    state.redo = snapshot.redo.slice();
+    state.phase = snapshot.phase;
+    state.winnerOfLastTrick = snapshot.winnerOfLastTrick;
+    state.scores = { ...snapshot.scores };
+    state.trickStacks = [...snapshot.trickStacks];
+    state.trickStacks = [...snapshot.trickStacks];
+    render();
+  }
+
+  function randInt(max) {
+    return Math.floor(Math.random() * max);
+  }
+
+  function createDeck() {
+    const deck = [];
+    for (const suit of SUITS) {
+      for (const rank of RANKS) {
+        deck.push({
+          suit,
+          rank,
+          value: RANK_VALUE[rank],
+          id: suit + rank
+        });
+      }
+    }
+    return shuffle(deck);
+  }
+
+  function shuffle(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+      const j = randInt(i + 1);
+      [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+  }
+
+  function compareCards(a, b) {
+    if (a.suit !== b.suit) return SUITS.indexOf(a.suit) - SUITS.indexOf(b.suit);
+    return b.value - a.value;
+  }
+
+  function cardLabel(card) {
+    return `${card.rank}${SUIT_SYMBOL[card.suit]}`;
+  }
+
+  function cardClass(card) {
+    return (card.suit === "H" || card.suit === "D") ? "red" : "black";
+  }
+
+  function getHandIndexForCard(cardId) {
+
+    for (let i = 0; i < 4; i++) {
+const positions = [
+    "1 / 2", // Kuzey
+    "2 / 3", // Doğu
+    "3 / 2", // Güney
+    "2 / 1"  // Batı
+];
+      const idx = state.hands[i].findIndex(c => c.id === cardId);
+      if (idx >= 0) return { player: i, index: idx };
+    }
+    return null;
+  }
+
+
+
+  function currentLeadSuit() {
+    return state.currentTrick.length ? state.currentTrick[0].card.suit : null;
+  }
+
+
+  function cloneLite() {
+    return {
+      hands: state.hands.map(h => h.map(c => ({...c}))),
+      selectedTrump: state.selectedTrump,
+      leader: state.leader,
+      currentTurn: state.currentTurn,
+      currentTrick: state.currentTrick.map(x => ({...x})),
+      completedTricks: state.completedTricks.map(t => ({
+        leader: t.leader,
+        winner: t.winner,
+        trump: t.trump,
+        cards: t.cards.map(c => ({...c}))
+      })),
+      phase: state.phase,
+      winnerOfLastTrick: state.winnerOfLastTrick,
+      scores: { ...state.scores }
+    };
+  }
+
+window.addEventListener("load", init);
+
+/* =======================================================
+   ONLINE GAME STATE
+======================================================= */
+
+function getOnlineGameState() {
+
+    const lite = cloneLite();
+
+    return {
+        ...lite,
+
+dealNo: state.dealNo,
+deckSeed: state.deckSeed,
+
+scores: {
+    ...state.scores
+},
+
+matchScore: {
+    ...state.matchScore
+},
+
+scoreHistory: [
+    ...state.scoreHistory
+],
+
+bidStarter: state.bidStarter,
+
+dealer: state.dealer,
+currentDealer: state.currentDealer,
+mandatoryPlayer: state.mandatoryPlayer,
+mandatoryRule: state.mandatoryRule,
+
+        selectedTrump: state.selectedTrump,
+
+partnerHandOpen: state.partnerHandOpen,
+gameViewReady: state.gameViewReady,
+
+        bid: {
+            currentBid: state.bid.currentBid,
+            winner: state.bid.winner,
+            currentPlayer: state.bid.currentPlayer,
+
+            passed: [
+                ...state.bid.passed
+            ],
+
+            activePlayers: [
+                ...state.bid.activePlayers
+            ],
+
+            hasBid: [
+                ...state.bid.hasBid
+            ],
+
+            bids: [
+                ...state.bid.bids
+            ],
+
+            bidHistory:
+                state.bid.bidHistory.map(x => ({
+                    ...x
+                })),
+
+            passCount: state.bid.passCount,
+forcedSeven: state.bid.forcedSeven,
+forcedSevenResolved: state.bid.forcedSevenResolved,
+
+finished: state.bid.finished
+
+        }
+    };
+}
+
+
+async function syncOnlineGameState() {
+
+    if (!state.onlineMode) {
+        console.warn(
+            "ONLINE SYNC: onlineMode kapalı."
+        );
+        return null;
+    }
+
+    if (!state.roomId) {
+        console.warn(
+            "ONLINE SYNC: roomId yok."
+        );
+        return null;
+    }
+
+    const gameState =
+        getOnlineGameState();
+
+console.log(
+    "ONLINE SYNC HAND COUNTS:",
+    gameState.hands.map(
+        hand => hand.length
+    ),
+    "DEAL:",
+    gameState.dealNo
+);
+
+    const { data, error } =
+        await supabaseClient
+            .from("rooms")
+            .update({
+                game_state: gameState
+            })
+            .eq("id", state.roomId)
+            .select("id, room_code, game_state")
+            .single();
+
+    if (error) {
+
+        console.error(
+            "ONLINE GAME STATE SYNC ERROR:",
+            error
+        );
+
+        return null;
+    }
+
+    console.log(
+        "ONLINE GAME STATE SYNCED:",
+        data
+    );
+
+    return data;
+}
+
+window.getOnlineGameState =
+    getOnlineGameState;
+
+window.syncOnlineGameState =
+    syncOnlineGameState;
+
+
+
+})();
+
+/* =====================================================
+   CLASS BATAK AI BAŞLANGIÇ
+===================================================== */
+
+class BatakAI {
+
+    constructor(player = 0){
+
+        this.player = player;
+
+        this.previewLog = [];
+        this.decisionLog = [];
+
+        this.logCounter = 1;
+
+    }
+
+    setPlayer(player){
+        this.player = player;
+    }
+
+    updatePanel(text){
+
+        const panel = document.getElementById("aiPanel");
+
+        if(panel){
+            panel.innerHTML = text;
+        }
+
+    }
+
+    onHandChanged(state){
+        this.readHands(state);
+    }
+
+onBidTurn(state){
+
+    return this.masterLayer1(
+        state,
+        this.player
+    );
+
+}
+
+}
+
+/* =====================================================
+   CLASS BATAK AI BİTİŞ
+===================================================== */
+
+
+/* =====================================================
+   AI NESNELERİ
+===================================================== */
+
+let aiNorth = null;
+let aiEast  = null;
+let aiSouth = null;
+let aiWest  = null;
+
+
+
+</script>
+
+<!-- AI Engine -->
+
+<script src="js/ai/ai01_distribution.js"></script>
+<script src="js/ai/ai02_features.js"></script>
+<script src="js/ai/ai03_highcards.js"></script>
+<script src="js/ai/ai04_trumpstrength.js"></script>
+
+<script src="js/ai/ai05_trump_tables.js"></script>
+<script src="js/ai/ai05_opponent_tables.js"></script>
+<script src="js/ai/ai05_trump_confidence.js"></script>
+<script src="js/ai/ai05_trickestimate.js"></script>
+
+<!-- İhale Motorları -->
+
+<script src="js/ai/ai06_bidvalidator.js"></script>
+<script src="js/ai/ai06_readauction.js"></script>  
+<script src="js/ai/ai06_biddecision.js"></script>
+<script src="js/ai/ai06_selectTrump.js"></script>
+
+<!-- AI MASTER -->
+<script src="js/ai/ai10_masterlayer1.js"></script>
+
+<script src="js/ai/ai07_mandatory.js"></script>
+<script src="js/ai/ai09_trump7.js"></script>
+<script src="js/ai/ai11_trump6.js"></script>
+<script src="js/ai/ai12_trump5.js"></script>
+<script src="js/ai/ai13_trump4.js"></script>
+
+<script>
+
+const batakAI = new BatakAI();
+
+</script>
+
+<div id="matchModal" class="match-modal hidden">
+    <div class="match-window">
+        <div class="match-title">
+            🏆 MAÇ BİTTİ
+        </div>
+        <div id="matchWinner" class="match-winner">
+            Kuzey - Güney Kazandı
+        </div>
+        <div id="matchScore" class="match-score">
+            61 - 54
+        </div>
+        <div class="match-buttons">
+            <button id="backToTableBtn">
+                🃏 Masaya Dön
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ===== AYARLAR ===== -->
+<div id="settingsModal" class="settings-modal hidden">
+<div class="settings-box">
+
+<h2>⚙️ Ayarlar</h2>
+
+<div class="settings-section">
+<label for="matchTargetSelect"><strong>🏆 Kaçta Biter</strong></label>
+<select id="matchTargetSelect">
+<option value="21">21</option>
+<option value="31">31</option>
+<option value="41">41</option>
+<option value="61">61</option>
+<option value="81">81</option>
+<option value="101">101</option>
+<option value="custom">Özel</option>
+</select>
+<input type="number" id="customMatchTarget" min="1" placeholder="Özel puan" class="hidden">
+</div>
+
+<div class="settings-section">
+<label for="dealPatternSelect"><strong>🂠 Dağıtma Şekli</strong></label>
+<select id="dealPatternSelect">
+<option value="4-3-3-3">4 - 3 - 3 - 3</option>
+<option value="3-2-2-2-2-2">3 - 2 - 2 - 2 - 2 - 2</option>
+<option value="4-4-5">4 - 4 - 5</option>
+<option value="single">Tek Tek (13 Tur)</option>
+</select>
+</div>
+
+<div class="settings-section">
+<label for="mandatoryRuleSelect"><strong>🗣 Mecburcu Kim</strong></label>
+<select id="mandatoryRuleSelect">
+<option value="maker">Yapana Kalır</option>
+<option value="underSeat">Koltuk Altına Kalır</option>
+<option value="none">Mecburcu Yok</option>
+</select>
+
+<div id="minimumBidRow" class="settings-row">
+<label for="minimumBidSelect">En Düşük İhale</label>
+<select id="minimumBidSelect">
+<option value="7">7</option>
+<option value="8" selected>8</option>
+</select>
+</div>
+</div>
+
+<div class="settings-section">
+<label><strong>🤖 İhale Botları</strong></label>
+<div class="checkbox-group">
+<label><input type="checkbox" id="aiBidNorth"> Kuzey</label>
+<label><input type="checkbox" id="aiBidEast"> Doğu</label>
+<label><input type="checkbox" id="aiBidSouth"> Güney</label>
+<label><input type="checkbox" id="aiBidWest"> Batı</label>
+</div>
+</div>
+
+<div class="settings-section">
+<label for="cardBackSelect"><strong>🃏 Kart Rengi</strong></label>
+<select id="cardBackSelect">
+<option value="blue">Mavi</option>
+<option value="red">Kırmızı</option>
+</select>
+</div>
+
+<button id="closeSettingsBtn">Kapat</button>
+
+</div>
+</div>
+</div>
+</body>
+</html>
