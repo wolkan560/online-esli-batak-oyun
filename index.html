@@ -2849,7 +2849,30 @@ input {
 
 }
 
+.chatPlayer1 {
+    color: #4da3ff;
+    font-weight: 700;
+}
 
+.chatPlayer2 {
+    color: #ff6b6b;
+    font-weight: 700;
+}
+
+.chatPlayer3 {
+    color: #51d88a;
+    font-weight: 700;
+}
+
+.chatPlayer4 {
+    color: #d39cff;
+    font-weight: 700;
+}
+
+.chatPlayerDefault {
+    color: #f1f1f1;
+    font-weight: 700;
+}
 /* ===== CSS BÖLÜMÜ BİTİŞ ===== */
 
 
@@ -3931,6 +3954,13 @@ function applyOnlinePlayerNames() {
         state.roomWestPlayerName || "Batı"
     ];
 
+const playerColors = [
+    "#4da3ff", // Oyuncu 1
+    "#ff6b6b", // Oyuncu 2
+    "#51d88a", // Oyuncu 3
+    "#d39cff"  // Oyuncu 4
+];
+
     for (let i = 0; i < 4; i++) {
 
         const nameEl =
@@ -3939,6 +3969,8 @@ function applyOnlinePlayerNames() {
         if (nameEl) {
             nameEl.textContent =
                 names[i];
+nameEl.style.color = playerColors[i];
+
         }
     }
 
@@ -3950,6 +3982,209 @@ function applyOnlinePlayerNames() {
 
 window.applyOnlinePlayerNames =
     applyOnlinePlayerNames;
+
+
+
+async function subscribeToChatMessages(roomId){
+
+    console.log(
+        "CHAT SUBSCRIBE CALLED:",
+        roomId
+    );
+
+    if(!roomId)
+        return;
+
+
+    // ==========================================
+    // AYNI ODAYA ZATEN BAĞLIYSA TEKRAR BAĞLANMA
+    // ==========================================
+
+    if(
+        state.roomChatChannel &&
+        state.roomChatRoomId === roomId
+    ){
+
+        console.log(
+            "CHAT ALREADY SUBSCRIBED:",
+            roomId
+        );
+
+        return;
+    }
+
+
+    // ==========================================
+    // BAŞKA ODAYA AİT ESKİ KANAL VARSA KAPAT
+    // ==========================================
+
+    if(state.roomChatChannel){
+
+        console.log(
+            "CHAT OLD CHANNEL REMOVED"
+        );
+
+        await supabaseClient.removeChannel(
+            state.roomChatChannel
+        );
+
+        state.roomChatChannel = null;
+        state.roomChatRoomId = null;
+    }
+
+
+    // ==========================================
+    // ODAYI KİLİTLE
+    // ==========================================
+
+    state.roomChatRoomId = roomId;
+
+
+    // ==========================================
+    // REALTIME KANALINI OLUŞTUR
+    // ==========================================
+
+    const channelName =
+        "chat-" + roomId;
+
+    const channel =
+        supabaseClient
+            .channel(channelName)
+
+            .on(
+                "postgres_changes",
+                {
+                    event: "INSERT",
+                    schema: "public",
+                    table: "chat_messages",
+                    filter:
+                        `room_id=eq.${roomId}`
+                },
+
+                payload => {
+
+                    console.log(
+                        "CHAT REALTIME:",
+                        payload
+                    );
+
+                    const msg =
+                        payload.new;
+
+                    addChatMessage(
+                        "player",
+                        msg.player_name,
+                        msg.message
+                    );
+
+                }
+            );
+
+
+    // ==========================================
+    // KANALI HEMEN KAYDET
+    // ==========================================
+
+    state.roomChatChannel =
+        channel;
+
+
+    // ==========================================
+    // SUBSCRIBE
+    // ==========================================
+
+    channel.subscribe(
+        status => {
+
+            console.log(
+                "CHAT REALTIME STATUS:",
+                status
+            );
+
+        }
+    );
+
+
+    // ==========================================
+    // ESKİ MESAJLARI YÜKLE
+    // ==========================================
+
+    const { data, error } =
+        await supabaseClient
+            .from("chat_messages")
+            .select("*")
+            .eq(
+                "room_id",
+                roomId
+            )
+            .order(
+                "created_at",
+                {
+                    ascending: true
+                }
+            )
+            .limit(100);
+
+
+    if(error){
+
+        console.error(
+            "CHAT LOAD ERROR:",
+            error
+        );
+
+        return;
+    }
+
+
+    // ==========================================
+    // MESAJLARI YEREL STATE'E AL
+    // ==========================================
+
+    state.chat = [];
+
+
+    data.forEach(msg => {
+
+        const time =
+            new Date(
+                msg.created_at
+            ).toLocaleTimeString(
+                "tr-TR",
+                {
+                    hour: "2-digit",
+                    minute: "2-digit"
+                }
+            );
+
+
+        state.chat.push({
+
+            type:
+                "player",
+
+            name:
+                msg.player_name,
+
+            text:
+                msg.message,
+
+            time:
+                time
+
+        });
+
+    });
+
+
+    renderChat();
+
+}
+
+
+
+window.subscribeToChatMessages = subscribeToChatMessages;
+
 
 function subscribeToRoom(roomId) {
 
@@ -4187,6 +4422,7 @@ function subscribeToRoom(roomId) {
 
     state.roomChannel =
         channel;
+subscribeToChatMessages(roomId);
 }
 
 window.subscribeToRoom = subscribeToRoom;
@@ -4451,59 +4687,123 @@ window.renderOnlineLobby = renderOnlineLobby;
    SOHBET FONKSİYONLARI BAŞLANGIÇ
 ======================================================= */
 
-function addChatMessage(type,name,text){
+function getChatPlayerColor(name){
 
-    const list = el("chatList");
-    const scroller = el("chatMessages");
+    const colors = {
+        "1": "chatPlayer1",
+        "2": "chatPlayer2",
+        "3": "chatPlayer3",
+        "4": "chatPlayer4"
+    };
+
+    return colors[String(name)] || "chatPlayerDefault";
+}
+
+
+
+function getChatPlayerColorByName(name){
+
+    if(name === state.roomNorthPlayerName)
+        return "chatPlayer1";
+
+    if(name === state.roomEastPlayerName)
+        return "chatPlayer2";
+
+    if(name === state.roomSouthPlayerName)
+        return "chatPlayer3";
+
+    if(name === state.roomWestPlayerName)
+        return "chatPlayer4";
+
+    return "chatPlayerDefault";
+}
+
+
+
+function addChatMessage(type, name, text){
+
+    const list =
+        el("chatList");
+
+    const scroller =
+        el("chatMessages");
 
     const isBottom =
-        scroller.scrollHeight-scroller.scrollTop-scroller.clientHeight<20;
+        scroller.scrollHeight -
+        scroller.scrollTop -
+        scroller.clientHeight < 20;
 
-    const now = new Date();
-
-    const time =
-        now.toLocaleTimeString("tr-TR",{
-            hour:"2-digit",
-            minute:"2-digit"
-        });
 
     const msg = {
+
         type,
         name,
-        text,
-        time
+        text
+
     };
+
 
     state.chat.push(msg);
 
-    if(state.chat.length>100){
+
+    // En fazla 100 mesaj
+    if(state.chat.length > 100){
 
         state.chat.shift();
 
-        if(list.firstChild)
-            list.removeChild(list.firstChild);
+        if(list.firstChild){
+
+            list.removeChild(
+                list.firstChild
+            );
+
+        }
 
     }
 
-    const item = document.createElement("div");
 
-    item.className = "chatMessage";
+    const item =
+        document.createElement("div");
+
+
+    item.className =
+        "chatMessage";
+
+
+const playerColor =
+    getChatPlayerColorByName(name);
+
 
     item.innerHTML = `
-        <div class="chatHead">
-            <span>${name}</span>
-            <span>${time}</span>
-        </div>
-        <div class="chatText">${text}</div>
+
+<span class="chatHead">
+
+    <span class="${playerColor}">
+        ${name}
+    </span>
+
+</span>
+
+<span class="chatText">
+    : ${text}
+</span>
+
     `;
+
 
     list.appendChild(item);
 
-    if(list.children.length===1 || isBottom){
 
-        requestAnimationFrame(()=>{
+    // Kullanıcı zaten aşağıdaysa aşağıda kal
+    if(
+        list.children.length === 1 ||
+        isBottom
+    ){
 
-            scroller.scrollTop = scroller.scrollHeight;
+        requestAnimationFrame(() => {
+
+            scroller.scrollTop =
+                scroller.scrollHeight;
 
         });
 
@@ -4513,83 +4813,206 @@ function addChatMessage(type,name,text){
 
 
 // Debug
-window.addChatMessage=addChatMessage;
-window.renderChat=renderChat;
+window.addChatMessage =
+    addChatMessage;
+
+window.renderChat =
+    renderChat;
 
 
 function renderChat(){
 
-    const list = el("chatList");
+    const list =
+        el("chatList");
 
     list.innerHTML = "";
 
-    state.chat.forEach(msg=>{
 
-        const item = document.createElement("div");
+    state.chat.forEach(msg => {
 
-        item.className = "chatMessage";
+        const item =
+            document.createElement("div");
+
+
+        item.className =
+            "chatMessage";
+
+
+const playerColor =
+    getChatPlayerColorByName(
+        msg.name
+    );
+
 
         item.innerHTML = `
-            <div class="chatHead">
-                <span>${msg.name}</span>
-                <span>${msg.time}</span>
-            </div>
-            <div class="chatText">${msg.text}</div>
+
+<span class="chatHead">
+
+    <span class="${playerColor}">
+        ${name}
+    </span>
+
+</span>
+
+<span class="chatText">
+    : ${text}
+</span>
+
         `;
+
 
         list.appendChild(item);
 
     });
 
-    requestAnimationFrame(()=>{
 
-        const scroller = el("chatMessages");
+    requestAnimationFrame(() => {
 
-        scroller.scrollTop = scroller.scrollHeight;
+        const scroller =
+            el("chatMessages");
+
+        scroller.scrollTop =
+            scroller.scrollHeight;
 
     });
 
 }
-
 
 function bindChat(){
 
-    const input=el("chatInput");
-    const btn=el("chatSendBtn");
+    const input = el("chatInput");
+    const btn = el("chatSendBtn");
 
-function send(){
+    async function send(){
 
-    const text =
-        input.value.trim();
+        const text = input.value.trim();
 
-    if(!text)
-        return;
+        if(!text)
+            return;
 
-    addChatMessage(
-        "player",
-        state.playerName,
-        text
-    );
 
-    input.value = "";
-    input.focus();
-}
+        // ==========================================
+        // YEREL MOD
+        // ==========================================
 
-    btn.onclick=send;
+        if(
+            !state.onlineMode ||
+            !state.roomId
+        ){
 
-    input.addEventListener("keydown",e=>{
+            addChatMessage(
+                "player",
+                getSeatLabel(
+                    state.localPlayer
+                ),
+                text
+            );
 
-        if(e.key==="Enter"){
+            input.value = "";
+            input.focus();
 
-            e.preventDefault();
-
-            send();
-
+            return;
         }
 
-    });
+
+        // ==========================================
+        // ONLINE MOD
+        // ==========================================
+
+        const playerName =
+            state.playerName ||
+            getSeatLabel(
+                state.localPlayer
+            );
+
+        const playerId =
+            state.playerId ||
+            String(
+                state.localPlayer
+            );
+
+
+        const { error } =
+            await supabaseClient
+                .from("chat_messages")
+                .insert({
+
+                    room_id:
+                        state.roomId,
+
+                    player_id:
+                        playerId,
+
+                    player_name:
+                        playerName,
+
+                    message:
+                        text
+
+                });
+
+
+        // ==========================================
+        // HATA
+        // ==========================================
+
+        if(error){
+
+            console.error(
+                "CHAT SEND ERROR:",
+                error
+            );
+
+            showToast(
+                "Mesaj gönderilemedi."
+            );
+
+            return;
+        }
+
+
+        // ==========================================
+        // ONLINE MESAJ BAŞARILI
+        // Realtime geri gönderince
+        // addChatMessage() çalışacak.
+        // Burada tekrar çağırmıyoruz.
+        // ==========================================
+
+        input.value = "";
+        input.focus();
+
+    }
+
+
+    // ==========================================
+    // GÖNDER BUTONU
+    // ==========================================
+
+    btn.onclick = send;
+
+
+    // ==========================================
+    // ENTER
+    // ==========================================
+
+    input.addEventListener(
+        "keydown",
+        e => {
+
+            if(e.key === "Enter"){
+
+                e.preventDefault();
+
+                send();
+
+            }
+
+        }
+    );
 
 }
+
+
 /* =======================================================
    SOHBET FONKSİYONLARI BİTİŞ
 ======================================================= */
@@ -4654,6 +5077,13 @@ onTrumpSelected(){
 
 onHandFinished(){
 
+console.log("HAND FINISHED:", {
+    onlineMode: state.onlineMode,
+    matchRunning: state.match.running,
+    dealNo: state.dealNo,
+    handNo: state.match.handNo
+});
+
     // Maç bittiyse dur
     if(checkMatchWinner()){
         return;
@@ -4664,6 +5094,13 @@ onHandFinished(){
 
     // 1.5 saniye sonra yeni ele geç
     setTimeout(async()=>{
+
+console.log("NEW HAND STARTING:", {
+    dealNo: state.dealNo,
+    handNo: state.match.handNo,
+    currentTurn: state.currentTurn
+});
+
 
         await dealNewHand();
 
@@ -5691,6 +6128,16 @@ function selectTrump(trump) {
 
     state.currentTurn = state.bid.winner;
 
+console.log("KOZ SEÇİLDİ - OYUN BAŞLANGICI:", {
+    currentBid: state.bid.currentBid,
+    winner: state.bid.winner,
+    currentTurn: state.currentTurn,
+    selectedTrump: state.selectedTrump,
+    phase: state.phase,
+    onlineMode: state.onlineMode,
+    viewSeat: state.viewSeat
+});
+
     // Koz seçildi, oyun görünümü hazır
     state.gameViewReady = true;
 
@@ -5704,20 +6151,24 @@ function selectTrump(trump) {
     // ONLINE — KOZU DİĞER OYUNCULARA GÖNDER
     // ==================================================
 
-    if (state.onlineMode) {
+if (state.onlineMode) {
 
-        console.log(
-            "ONLINE TRUMP SELECTED:",
-            {
-                trump: state.selectedTrump,
-                winner: state.bid.winner
-            }
-        );
+    console.log(
+        "ONLINE TRUMP SELECTED:",
+        {
+            trump: state.selectedTrump,
+            winner: state.bid.winner
+        }
+    );
 
+    if (state.bid.currentBid >= 8) {
+        reallyStartGame();
+    } else {
         syncOnlineGameState();
-
-        return;
     }
+
+    return;
+}
 
     // ==================================================
     // OFFLINE
@@ -7277,6 +7728,15 @@ function reallyStartGame() {
 
     state.phase = "playing";
 
+console.log("REALLY START GAME:", {
+    currentBid: state.bid.currentBid,
+    winner: state.bid.winner,
+    currentTurn: state.currentTurn,
+    phase: state.phase,
+    selectedTrump: state.selectedTrump,
+    onlineMode: state.onlineMode
+});
+
     // "Bu eli oynuyor musun?" kararı tamamlandı
     state.bid.forcedSeven = false;
 
@@ -7486,24 +7946,37 @@ function playCard(player, cardId) {
     });
 
     // İlk 3 kart
-    if (state.currentTrick.length < 4) {
+if (state.currentTrick.length < 4) {
 
-        state.currentTurn = (owner + 3) % 4;
+    state.currentTurn = (owner + 3) % 4;
 
-        render();
+    console.log("SIRA DEĞİŞTİ:", {
+        owner: owner,
+        currentTurn: state.currentTurn
+    });
 
-        return;
+    render();
+
+    if (state.onlineMode) {
+        syncOnlineGameState();
     }
+
+    return;
+}
 
     // =================================================
     // DÖRDÜNCÜ KART ATILDI → ELİ BELİRLE
     // =================================================
 
-    state.trickAnimating = true;
+state.trickAnimating = true;
 
-    render();
+render();
 
-    setTimeout(() => {
+if (state.onlineMode) {
+    syncOnlineGameState();
+}
+
+setTimeout(() => {
 
         const winner = determineTrickWinner(
             state.currentTrick,
@@ -7554,11 +8027,15 @@ function playCard(player, cardId) {
 
         }
 
-        state.trickAnimating = false;
+state.trickAnimating = false;
 
-        render();
+render();
 
-    }, 1000);
+if (state.onlineMode) {
+    syncOnlineGameState();
+}
+
+    }, 1500);
 
 }
 
@@ -7566,6 +8043,12 @@ function playCard(player, cardId) {
 function finishDeal(){
 
     calculateMatchScore();
+
+    state.scoreHistory.push({
+        handNo: state.dealNo,
+        A: state.matchScore.A,
+        B: state.matchScore.B
+    });
 
     addScoreTableRow();
 
@@ -7575,11 +8058,7 @@ function finishDeal(){
 
     render();
 
-    if(state.match.running){
-
-        MatchController.onHandFinished();
-
-    }
+    MatchController.onHandFinished();
 
 }
 
@@ -8439,7 +8918,7 @@ function addScoreTableRow(){
         document.createElement("tr");
 
     // İleride tekrar oynatma için
-    tr.dataset.handNo = state.match.handNo;
+    tr.dataset.handNo = handNo;
 
     tr.innerHTML = `
         <td>${handNo}</td>
@@ -8568,6 +9047,15 @@ function applyOnlineGameState(gameState) {
         "ONLINE GAME STATE RECEIVED:",
         gameState
     );
+
+console.log("ONLINE APPLY TURN DEBUG:", {
+    gelenCurrentTurn: gameState.currentTurn,
+    mevcutCurrentTurn: state.currentTurn,
+    gelenPhase: gameState.phase,
+    mevcutPhase: state.phase,
+    gelenTrump: gameState.selectedTrump,
+    bidWinner: state.bid?.winner
+});
 
     // ==================================================
     // ONLINE MOD
@@ -9135,9 +9623,6 @@ const shouldAskForSeven =
         state.leader =
             state.bid.winner;
 
-        state.currentTurn =
-            state.bid.winner;
-
 
         console.log(
             "ONLINE TRUMP APPLIED:",
@@ -9359,6 +9844,7 @@ window.addEventListener("load", init);
 /* =======================================================
    ONLINE GAME STATE
 ======================================================= */
+
 
 function getOnlineGameState() {
 
