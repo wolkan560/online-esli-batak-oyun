@@ -3212,6 +3212,10 @@ const el = (id) => document.getElementById(id);
 
 const state={
 
+bidStarter: null,
+nextBidStarter: null,
+
+dealingOnline: false,
 
 playerName: "",
 playerId: "",
@@ -3312,7 +3316,6 @@ scores:{A:0,B:0},
 matchScore:{A:0,B:0},
 scoreHistory:[],
 
-bidStarter:null,
 
 bid:{
     currentBid:null,
@@ -5716,6 +5719,15 @@ function startNewMatch(){
 
 function openBidModal() {
 
+console.log("OPEN BID CHECK:", {
+    dealNo: state.dealNo,
+    dealer: state.dealer,
+    currentDealer: state.currentDealer,
+    bidStarter: state.bidStarter,
+    viewSeat: state.viewSeat,
+    mandatoryRule: state.mandatoryRule
+});
+
     const allHandsReady =
         state.hands.every(
             hand => hand.length === 13
@@ -5791,16 +5803,28 @@ function renderBidOptions(){
 // Online yetki: sırası gelmeyen oyuncu teklif ekranını göremez
 if (state.viewSeat !== player) {
 
-const title =
-    state.bid.currentBid !== null
-        ? getSeatLabel(state.bid.winner) +
-          " " +
-          state.bid.currentBid +
-          " dedi"
-        : getSeatLabel(
-              getMandatorySevenPlayer(state.bidStarter)
-          ) +
-          " mecburcu";
+    let title;
+
+    if (state.bid.currentBid !== null) {
+
+        title =
+            getSeatLabel(state.bid.winner) +
+            " " +
+            state.bid.currentBid +
+            " dedi";
+
+    } else if (state.mandatoryRule === "none") {
+
+        title = "Mecburcu yok";
+
+    } else {
+
+        title =
+            getSeatLabel(
+                getMandatorySevenPlayer(state.bidStarter)
+            ) +
+            " mecburcu";
+    }
 
     document.getElementById("tableDialogTitle").textContent =
         title;
@@ -6350,6 +6374,8 @@ function resetBid(){
         true
     ];
 
+state.bid.activeCount = 4;
+
     state.bid.bids = [
         null,
         null,
@@ -6419,57 +6445,55 @@ function resetBidState() {
 
         finished: false
     };
+
+    console.log("RESET BID STATE:", {
+        dealNo: state.dealNo,
+        bidStarter: state.bidStarter,
+        currentPlayer: state.bid.currentPlayer,
+        activeCount: state.bid.activeCount,
+        activePlayers: state.bid.activePlayers,
+        mandatoryRule: state.mandatoryRule
+    });
 }
 
-function determineBidStarter(){
+function determineBidStarter() {
 
-    const BID_ROTATION = [0,3,2,1];
+    // Dağıtıcının sağındaki oyuncu ihaleyi açar
+    state.bidStarter =
+        (state.currentDealer + 3) % 4;
 
-    if(state.nextBidStarter === null){
-
-        state.bidStarter =
-            BID_ROTATION[
-                Math.floor(Math.random()*4)
-            ];
-
-    }else{
-
-        state.bidStarter =
-            state.nextBidStarter;
-
-    }
-
-    const idx =
-        BID_ROTATION.indexOf(
-            state.bidStarter
-        );
-
-    state.nextBidStarter =
-        BID_ROTATION[
-            (idx + 1) % 4
-        ];
-
-    // ===== Yeni: Gerçek ihale sırası =====
+    // Gerçek ihale sırasını oluştur
     state.bidOrder = [];
 
-    for(let i=0;i<4;i++){
+    let p = state.bidStarter;
 
-        state.bidOrder.push(
-            BID_ROTATION[
-                (idx+i)%4
-            ]
-        );
+    for (let i = 0; i < 4; i++) {
 
+        state.bidOrder.push(p);
+
+        p = (p + 3) % 4;
     }
 
-    // ===== Mecburcu =====
+    // Mecburcu
     state.bid.mandatoryPlayer =
         getMandatorySevenPlayer(
             state.bidStarter
         );
 
-}
+    console.log(
+        "🔥 BID STARTER DETERMINED:",
+        {
+            dealer:
+                state.currentDealer,
 
+            bidStarter:
+                state.bidStarter,
+
+            bidOrder:
+                state.bidOrder
+        }
+    );
+}
 
 
 function checkBidFinish(){
@@ -6704,7 +6728,16 @@ function makeBid(value) {
 }
 
 
-function makeBidPass() {
+async function makeBidPass() {
+
+console.log("ONLINE PASS DEBUG:", {
+    viewSeat: state.viewSeat,
+    mandatoryRule: state.mandatoryRule,
+    currentPlayer: state.bid.currentPlayer,
+    activeCount: state.bid.activeCount,
+    currentBid: state.bid.currentBid,
+    passed: state.bid.passed
+});
 
     // Sadece sırası gelen oyuncu PAS diyebilir
     if (
@@ -6806,20 +6839,23 @@ if (state.mandatoryRule === "none") {
             return;
         }
 
-        // 4 oyuncunun tamamı PAS
-        hideTableDialog();
+// 4 oyuncunun tamamı PAS
+hideTableDialog();
 
-        showToast(
-            "4 oyuncu da PAS dedi. Yeni el dağıtılıyor."
-        );
+showToast(
+    "4 oyuncu da PAS dedi. Yeni el dağıtılıyor."
+);
 
-        if (state.onlineMode) {
-            syncOnlineGameState();
-        }
+if (state.onlineMode) {
+    await syncOnlineGameState();
+}
 
-        dealNewHand();
+await dealNewHand();
 
-        return;
+openBidModal();
+
+return;
+
     }
 
 
@@ -7532,7 +7568,14 @@ async function dealNewHand() {
     // KARTLARI DAĞIT
     // ==========================================
 
+state.dealingOnline = true;
+
 await playDealAnimation();
+
+console.log(
+    "AFTER PLAY DEAL:",
+    state.hands.map(hand => hand.length)
+);
 
 state.dealNo++;
 
@@ -7544,6 +7587,7 @@ state.gameViewReady = false;
 // Yeni elin ihale state'ini sıfırla
 resetBid();
 
+state.bidStarter = null;
 
 console.log(
     "BEFORE ONLINE DEAL SYNC:",
@@ -7562,7 +7606,7 @@ console.log(
 if (state.onlineMode) {
     await syncOnlineGameState();
 }
-
+state.dealingOnline = false;
 
     saveCurrentSnapshot(
         snapshot,
@@ -7570,16 +7614,24 @@ if (state.onlineMode) {
     );
 
 
-    if (
-        state.match.running
-    ) {
+if (
+    state.match.running
+) {
 
-        MatchController
-            .onDealFinished();
+    MatchController
+        .onDealFinished();
+
+    // Yeni elin gerçek ihale state'ini
+    // diğer oyunculara gönder
+    if (state.onlineMode) {
+
+        await syncOnlineGameState();
+
     }
+}
 
 
-    render();
+render();
 
 }
 
@@ -7617,11 +7669,6 @@ state.currentDealer = state.dealer;
 
 // Mecburcu dağıtanın kendisidir
 state.mandatoryPlayer = state.currentDealer;
-
-// İhaleyi dağıtıcının sağındaki oyuncu açar
-state.bidStarter = (state.currentDealer + 3) % 4;
-
-
 
     // Dağıtım sırası (dağıtıcının sağından başlar)
 const order = [];
@@ -9043,6 +9090,29 @@ function applyOnlineGameState(gameState) {
         return;
     }
 
+console.log("DEALING FLAG:", {
+    dealingOnline: state.dealingOnline,
+    incomingDealNo: gameState.dealNo,
+    incomingCurrentPlayer: gameState.bid?.currentPlayer
+});
+
+if (state.dealingOnline) {
+    console.log(
+        "ONLINE STATE ATLANDI — DAĞITIM DEVAM EDİYOR."
+    );
+    return;
+}
+
+console.log("APPLY BID STATE:", {
+    incomingDealNo: gameState.dealNo,
+    incomingCurrentPlayer: gameState.bid?.currentPlayer,
+    incomingActiveCount: gameState.bid?.activeCount,
+    incomingMandatoryRule: gameState.mandatoryRule,
+    localDealNo: state.dealNo,
+    localCurrentPlayer: state.bid.currentPlayer,
+    localActiveCount: state.bid.activeCount
+});
+
     console.log(
         "ONLINE GAME STATE RECEIVED:",
         gameState
@@ -9577,6 +9647,15 @@ const shouldAskForSeven =
         state.bid.currentPlayer !== undefined
     ) {
 
+console.log("BID WINDOW CHECK:", {
+    viewSeat: state.viewSeat,
+    currentPlayer: state.bid.currentPlayer,
+    isMyTurn:
+        state.viewSeat === state.bid.currentPlayer,
+    dealNo: state.dealNo,
+    mandatoryRule: state.mandatoryRule
+});
+
         // ==================================================
         // İHALE DEVAM EDİYOR
         // ==================================================
@@ -9853,32 +9932,32 @@ function getOnlineGameState() {
     return {
         ...lite,
 
-dealNo: state.dealNo,
-deckSeed: state.deckSeed,
+        dealNo: state.dealNo,
+        deckSeed: state.deckSeed,
 
-scores: {
-    ...state.scores
-},
+        scores: {
+            ...state.scores
+        },
 
-matchScore: {
-    ...state.matchScore
-},
+        matchScore: {
+            ...state.matchScore
+        },
 
-scoreHistory: [
-    ...state.scoreHistory
-],
+        scoreHistory: [
+            ...state.scoreHistory
+        ],
 
-bidStarter: state.bidStarter,
+        bidStarter: state.bidStarter,
 
-dealer: state.dealer,
-currentDealer: state.currentDealer,
-mandatoryPlayer: state.mandatoryPlayer,
-mandatoryRule: state.mandatoryRule,
+        dealer: state.dealer,
+        currentDealer: state.currentDealer,
+        mandatoryPlayer: state.mandatoryPlayer,
+        mandatoryRule: state.mandatoryRule,
 
         selectedTrump: state.selectedTrump,
 
-partnerHandOpen: state.partnerHandOpen,
-gameViewReady: state.gameViewReady,
+        partnerHandOpen: state.partnerHandOpen,
+        gameViewReady: state.gameViewReady,
 
         bid: {
             currentBid: state.bid.currentBid,
@@ -9892,6 +9971,8 @@ gameViewReady: state.gameViewReady,
             activePlayers: [
                 ...state.bid.activePlayers
             ],
+
+            activeCount: state.bid.activeCount,
 
             hasBid: [
                 ...state.bid.hasBid
@@ -9907,11 +9988,11 @@ gameViewReady: state.gameViewReady,
                 })),
 
             passCount: state.bid.passCount,
-forcedSeven: state.bid.forcedSeven,
-forcedSevenResolved: state.bid.forcedSevenResolved,
 
-finished: state.bid.finished
+            forcedSeven: state.bid.forcedSeven,
+            forcedSevenResolved: state.bid.forcedSevenResolved,
 
+            finished: state.bid.finished
         }
     };
 }
