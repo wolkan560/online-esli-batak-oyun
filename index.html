@@ -3242,6 +3242,7 @@ partnerHandOpen: false,
 viewSeat:null,
 onlineMode:false,
 localPlayer:null,
+
 claimActive: false,
 claimYesCount: 0,
 claimVotes: {
@@ -3250,6 +3251,9 @@ claimVotes: {
     2: null,
     3: null
 },
+claimOffer: null,
+claimUsed:false,
+claimMode:"classic",
 
 gameViewReady:false,
 
@@ -3263,9 +3267,10 @@ false  // Batı
 trickStacks:[0,0,0,0],
 
 match:{
-running:false,
-autoMode:false,
-status:"idle"
+    running:false,
+    autoMode:false,
+    status:"idle",
+    winner:null
 },
 
 partners:[2,3,0,1],
@@ -3281,8 +3286,6 @@ currentDealer:null,
 mandatoryRule:"maker",
 minimumBid:8,
 
-claimUsed:false,
-claimMode:"classic",
 
 dealPattern:"4-3-3-3",
 dealNo:0,
@@ -5563,6 +5566,15 @@ function calculateMatchScore(){
 
 function showMatchWinner(team){
 
+    // ==========================================
+    // MAÇ BİTTİ
+    // ==========================================
+
+    state.match.running = false;
+    state.match.status = "finished";
+    state.match.winner = team;
+
+
     const modal = el("matchModal");
 
     const a = state.matchScore.A;
@@ -7729,19 +7741,42 @@ console.log(
 function resetDeal(){
 
     state.partnerHandOpen = false;
-    state.trickStacks = [0, 0, 0, 0];  
+
+    state.trickStacks = [0, 0, 0, 0];
+
+    // ==========================================
+    // CLAIM STATE RESET
+    // ==========================================
+
+    state.claimActive = false;
+    state.claimYesCount = 0;
+
+    state.claimVotes = {
+        0: null,
+        1: null,
+        2: null,
+        3: null
+    };
+
+    state.claimOffer = null;
     state.claimUsed = false;
+
+    // ==========================================
+
     state.selectedTrump = "";
     state.leader = 0;
     state.currentTurn = 0;
     state.currentTrick = [];
     state.completedTricks = [];
+
     state.scores = {
-        A:0,
-        B:0
+        A: 0,
+        B: 0
     };
+
     state.history = [];
     state.redo = [];
+
     state.phase = "distribution";
     state.winnerOfLastTrick = null;
 
@@ -7761,9 +7796,6 @@ function resetCurrentHand() {
 
     showToast("El başlangıç durumuna döndü.");
 }
-
-
-
 
 
 
@@ -8105,18 +8137,30 @@ function finishDeal(){
 
     render();
 
+
+    // ==========================================
+    // ONLINE
+    // EL SONUCU + SKORU HERKESE GÖNDER
+    // ==========================================
+
+    if (state.onlineMode) {
+
+        syncOnlineGameState();
+
+    }
+
+
     MatchController.onHandFinished();
 
 }
 
-
 function finishForcedSevenRefuse(){
 
-console.log("FINISH REFUSE ENTERED", {
-    viewSeat: state.viewSeat,
-    winner: state.bid.winner,
-    matchRunning: state.match.running
-});
+    console.log("FINISH REFUSE ENTERED", {
+        viewSeat: state.viewSeat,
+        winner: state.bid.winner,
+        matchRunning: state.match.running
+    });
 
     // İhaleyi alan takım
     const bidderTeam =
@@ -8128,57 +8172,90 @@ console.log("FINISH REFUSE ENTERED", {
             ? "B"
             : "A";
 
-// Kahvehane kuralı
-state.matchScore[bidderTeam] -= 7;
-state.matchScore[opponentTeam] += 7;
+    // Kahvehane kuralı
+    state.matchScore[bidderTeam] -= 7;
+    state.matchScore[opponentTeam] += 7;
 
-// El skor tablosu
-state.scores[bidderTeam] = 0;
-state.scores[opponentTeam] = 7;
+    // El skor tablosu
+    state.scores[bidderTeam] = 0;
+    state.scores[opponentTeam] = 7;
 
-state.scoreHistory.push({
-    handNo: state.dealNo,
-    A: state.matchScore.A,
-    B: state.matchScore.B
-});
+    state.scoreHistory.push({
+        handNo: state.dealNo,
+        A: state.matchScore.A,
+        B: state.matchScore.B
+    });
 
-// 7 kararı tamamlandı
-state.bid.forcedSeven = false;
-state.bid.forcedSevenResolved = true;
+    // 7 kararı tamamlandı
+    state.bid.forcedSeven = false;
+    state.bid.forcedSevenResolved = true;
 
-addScoreTableRow();
+    addScoreTableRow();
 
-render();
+    render();
 
-if (state.onlineMode) {
-    syncOnlineGameState();
-}
+    // ==================================================
+    // MAÇ BİTTİ Mİ?
+    // ==================================================
 
-console.log("BEFORE CHECK MATCH WINNER", {
-    matchRunning: state.match.running
-});
-    // Maç bitmiş mi?
-    checkMatchWinner();
+    const matchFinished =
+        checkMatchWinner();
 
-if (
-    state.match.running ||
-    state.onlineMode
-) {
+    console.log("AFTER CHECK MATCH WINNER", {
+        matchFinished: matchFinished,
+        matchRunning: state.match.running,
+        matchStatus: state.match.status,
+        matchWinner: state.match.winner
+    });
 
-console.log(
-    "FORCED SEVEN → ON HAND FINISHED",
-    {
-        viewSeat: state.viewSeat,
-        winner: state.bid.winner,
-        onlineMode: state.onlineMode,
-        matchRunning: state.match.running
+    // ==================================================
+    // ÖNCE SON STATE'İ ONLINE GÖNDER
+    // ==================================================
+
+    if (state.onlineMode) {
+
+        console.log(
+            "SYNC FORCED SEVEN FINAL STATE:",
+            {
+                matchScore: state.matchScore,
+                matchStatus: state.match.status,
+                matchWinner: state.match.winner
+            }
+        );
+
+        syncOnlineGameState();
     }
-);
+
+    // ==================================================
+    // MAÇ BİTTİYSE YENİ ELE GEÇME
+    // ==================================================
+
+    if (matchFinished) {
+
+        console.log(
+            "FORCED SEVEN → MATCH FINISHED"
+        );
+
+        return;
+    }
+
+    // ==================================================
+    // MAÇ DEVAM EDİYORSA YENİ ELE GEÇ
+    // ==================================================
+
+    console.log(
+        "FORCED SEVEN → ON HAND FINISHED",
+        {
+            viewSeat: state.viewSeat,
+            winner: state.bid.winner,
+            onlineMode: state.onlineMode,
+            matchRunning: state.match.running
+        }
+    );
+
     MatchController.onHandFinished();
-
 }
 
-}
 
 
   function determineTrickWinner(trick, trump) {
@@ -8211,11 +8288,15 @@ function startClaimVote(){
     state.claimYesCount = 0;
 
     state.claimVotes = {
-        0:null,
-        1:null,
-        2:null,
-        3:null
+        0: null,
+        1: null,
+        2: null,
+        3: null
     };
+
+    if (state.onlineMode) {
+        syncOnlineGameState();
+    }
 
 }
 
@@ -8237,15 +8318,21 @@ function finishClaimVote(){
 function cancelClaimVote(){
 
     state.claimActive = false;
-
     state.claimYesCount = 0;
 
     state.claimVotes = {
-        0:null,
-        1:null,
-        2:null,
-        3:null
+        0: null,
+        1: null,
+        2: null,
+        3: null
     };
+
+    // Claim artık geçersiz; bu elde tekrar açılamasın
+    state.claimUsed = true;
+
+    if (state.onlineMode) {
+        syncOnlineGameState();
+    }
 
 }
 
@@ -8254,29 +8341,36 @@ function cancelClaimVote(){
    CLAIM OYLAMA
 ======================================================= */
 
-function voteClaim(player, accept){
+function voteClaim(player, accept) {
 
-    if(!state.claimActive)
+    if (!state.claimActive)
         return;
 
-// Sadece rakip oyuncular Claim'e cevap verebilir
-if(
-    state.bid.winner === null ||
-    TEAM_OF(player) === TEAM_OF(state.bid.winner)
-){
-    return;
-}
+    // Sadece rakip oyuncular cevap verebilir
+    if (
+        state.bid.winner === null ||
+        TEAM_OF(player) === TEAM_OF(state.bid.winner)
+    ) {
+        return;
+    }
+
     // Aynı oyuncu ikinci kez oy veremez
-    if(state.claimVotes[player] !== null)
+    if (state.claimVotes[player] !== null)
         return;
+
+
+    // ==========================================
+    // OYU KAYDET
+    // ==========================================
 
     state.claimVotes[player] = accept;
 
-    // =========================================
-    // HAYIR → CLAIM HEMEN REDDEDİLİR
-    // =========================================
 
-    if(accept === false){
+    // ==========================================
+    // HAYIR
+    // ==========================================
+
+    if (accept === false) {
 
         cancelClaimVote();
 
@@ -8289,16 +8383,19 @@ if(
         return;
     }
 
-    // =========================================
+
+    // ==========================================
     // EVET
-    // =========================================
+    // ==========================================
 
     state.claimYesCount++;
 
-    // İki rakip de EVET dediyse
-    if(state.claimYesCount >= 2){
 
-        finishClaimVote();
+    // ==========================================
+    // İKİ RAKİP DE EVET
+    // ==========================================
+
+    if (state.claimYesCount >= 2) {
 
         hideTableDialog();
 
@@ -8307,14 +8404,20 @@ if(
         return;
     }
 
-    // İlk EVET sonrası:
-    // Claim devam eder.
-    // Diğer rakibin cevabı beklenir.
+
+    // ==========================================
+    // İLK EVET
+    // ==========================================
+
+    // İlk EVET'i herkese bildir.
+    // Böylece diğer rakip de güncel oy sayısını görür.
+    if (state.onlineMode) {
+        syncOnlineGameState();
+    }
 
     render();
 
 }
-
 
 /* =======================================================
    CLAIM TEKLİFİ
@@ -8395,21 +8498,27 @@ function createClaimButton(
     btn.className = "primary";
     btn.textContent = text;
 
-    btn.onclick = () => {
+btn.onclick = async () => {
 
-        state.claimOffer = give;
+    state.claimOffer = give;
 
-        // Claim başladı
-        startClaimVote();
+    // Claim başladı
+    startClaimVote();
 
-        hideTableDialog();
+    // Önce Claim state'ini Supabase'e gönder
+    if (state.onlineMode) {
+        await syncOnlineGameState();
+    }
 
-        // Claim sırasında ihalecinin eli herkese açılır
-        render();
+    hideTableDialog();
 
-        openClaimAnswerDialog();
+    // Claim sırasında ihalecinin eli herkese açılır
+    render();
 
-    };
+    // Sadece lokal olarak gerekiyorsa açılır
+    openClaimAnswerDialog();
+
+};
 
     container.appendChild(btn);
 
@@ -8421,6 +8530,8 @@ function createClaimButton(
 ======================================================= */
 
 function openClaimAnswerDialog(){
+
+    console.log("🚨 CLAIM DIALOG FUNCTION ENTERED");
 
 const winner = state.bid.winner;
 
@@ -8455,6 +8566,16 @@ showTableDialog(
     texts[state.claimOffer],
     ""
 );
+
+console.log("🚨 CLAIM SHOWTABLE CALLED:", {
+    winner,
+    viewSeat: state.viewSeat,
+    claimOffer: state.claimOffer,
+    dialog:
+        document.getElementById("tableDialog"),
+    buttons:
+        document.getElementById("tableDialogButtons")
+});
 
 const container =
     document.getElementById("tableDialogButtons");
@@ -8528,6 +8649,8 @@ function onClaimClick(){
 function finishClaim(){
 
     state.claimActive = false;
+    state.claimUsed = true;
+
 
     const bidTeam =
         TEAM_OF(state.bid.winner);
@@ -8537,6 +8660,7 @@ function finishClaim(){
             ? "B"
             : "A";
 
+
     const played =
         state.scores.A +
         state.scores.B;
@@ -8544,21 +8668,38 @@ function finishClaim(){
     const remaining =
         13 - played;
 
+
     const give =
         state.claimOffer;
 
     const take =
         remaining - give;
 
-    state.scores[bidTeam] += take;
 
+    state.scores[bidTeam] += take;
     state.scores[otherTeam] += give;
 
-    // Claim kabul edildi → yeni ele geç
+
+    // Claim state tamamen temizleniyor
+    state.claimVotes = {
+        0: null,
+        1: null,
+        2: null,
+        3: null
+    };
+
+    state.claimYesCount = 0;
+    state.claimOffer = null;
+
+
+    // Claim penceresi kapansın
+    hideTableDialog();
+
+
+    // El bitiyor
     finishDeal();
 
 }
-
 
 /* =======================================================
    CLAIM BUTONU RENDER
@@ -8740,6 +8881,7 @@ el("bidInfo").textContent =
 }
 
 window.render = render;
+
 
 function canClaim(){
 
@@ -9182,6 +9324,132 @@ console.log("ONLINE APPLY TURN DEBUG:", {
             gameState.gameViewReady;
     }
 
+// ==================================================
+// CLAIM STATE
+// ==================================================
+
+if (
+    gameState.claimActive !== undefined
+) {
+
+    state.claimActive =
+        gameState.claimActive;
+}
+
+if (
+    gameState.claimOffer !== undefined
+) {
+
+    state.claimOffer =
+        gameState.claimOffer;
+}
+
+if (
+    gameState.claimYesCount !== undefined
+) {
+
+    state.claimYesCount =
+        gameState.claimYesCount;
+}
+
+if (
+    gameState.claimVotes !== undefined
+) {
+
+    state.claimVotes = {
+        ...state.claimVotes,
+        ...gameState.claimVotes
+    };
+}
+
+if (
+    gameState.claimUsed !== undefined
+) {
+
+    state.claimUsed =
+        gameState.claimUsed;
+}
+
+// ==================================================
+// ONLINE CLAIM CEVAP PENCERESİ
+// ==================================================
+
+console.log("🔥 ONLINE CLAIM WINDOW CHECK:", {
+    claimActive: state.claimActive,
+    claimOffer: state.claimOffer,
+    winner: state.bid?.winner,
+    viewSeat: state.viewSeat,
+    claimVotes: state.claimVotes,
+    winnerTeam:
+        state.bid?.winner !== null &&
+        state.bid?.winner !== undefined
+            ? TEAM_OF(state.bid.winner)
+            : null,
+    myTeam:
+        state.viewSeat !== null &&
+        state.viewSeat !== undefined
+            ? TEAM_OF(state.viewSeat)
+            : null
+});
+
+
+if (
+    state.claimActive &&
+    state.bid.winner !== null &&
+    state.bid.winner !== undefined
+) {
+
+    const winner =
+        state.bid.winner;
+
+    const mySeat =
+        state.viewSeat;
+
+    const myTeam =
+        TEAM_OF(mySeat);
+
+    const bidTeam =
+        TEAM_OF(winner);
+
+    const alreadyVoted =
+        state.claimVotes &&
+        state.claimVotes[mySeat] !== null &&
+        state.claimVotes[mySeat] !== undefined;
+
+
+    console.log("🔥 CLAIM ROLE CHECK:", {
+        winner,
+        mySeat,
+        myTeam,
+        bidTeam,
+        alreadyVoted,
+        canAnswer:
+            myTeam !== bidTeam &&
+            !alreadyVoted
+    });
+
+
+    // Sadece rakipler cevap verebilir
+    if (
+        myTeam !== bidTeam &&
+        !alreadyVoted
+    ) {
+
+        console.log(
+            "🔥🔥 CLAIM ANSWER WINDOW OPEN:",
+            {
+                winner,
+                mySeat,
+                claimOffer:
+                    state.claimOffer
+            }
+        );
+
+        hideTableDialog();
+
+        openClaimAnswerDialog();
+    }
+}
 
     // ==================================================
     // LEADER
@@ -9341,6 +9609,19 @@ if (Array.isArray(gameState.scoreHistory)) {
 }
 
 
+// ==================================================
+// MATCH STATE
+// ==================================================
+
+if (gameState.match) {
+
+    state.match = {
+        ...state.match,
+        ...gameState.match
+    };
+
+}
+
     // ==================================================
     // EL / DAĞIT BİLGİLERİ
     // ==================================================
@@ -9492,6 +9773,60 @@ if (
 
         };
     }
+
+// ==================================================
+// ONLINE CLAIM
+// ==================================================
+
+if (
+    state.claimActive === true &&
+    state.bid.winner !== null &&
+    state.bid.winner !== undefined
+) {
+
+    const winner =
+        state.bid.winner;
+
+    const mySeat =
+        state.viewSeat;
+
+    const myTeam =
+        TEAM_OF(mySeat);
+
+    const bidTeam =
+        TEAM_OF(winner);
+
+    console.log("ONLINE CLAIM CHECK:", {
+        claimActive: state.claimActive,
+        claimOffer: state.claimOffer,
+        winner,
+        mySeat,
+        myTeam,
+        bidTeam,
+        claimVotes: state.claimVotes,
+        claimUsed: state.claimUsed
+    });
+
+    // İhaleyi alan takım cevap vermez
+    if (
+        myTeam !== bidTeam &&
+        state.claimVotes[mySeat] === null
+    ) {
+
+        console.log(
+            "ONLINE CLAIM ANSWER WINDOW OPEN:",
+            {
+                winner,
+                mySeat,
+                claimOffer:
+                    state.claimOffer
+            }
+        );
+
+        openClaimAnswerDialog();
+    }
+}
+
 
 
     // ==================================================
@@ -9722,12 +10057,113 @@ console.log("BID WINDOW CHECK:", {
     }
 
 
+// ==================================================
+// ONLINE MATCH FINISHED
+// ==================================================
+
+if (
+    state.match.status === "finished" &&
+    state.match.winner
+) {
+
+    const modal =
+        document.getElementById("matchModal");
+
+    const alreadyVisible =
+        modal &&
+        !modal.classList.contains("hidden");
+
+    if (!alreadyVisible) {
+
+        console.log(
+            "🏆 ONLINE MATCH FINISHED:",
+            {
+                winner: state.match.winner,
+                score: state.matchScore
+            }
+        );
+
+        showMatchWinner(
+            state.match.winner
+        );
+    }
+
+}
+
+
+
     // ==================================================
     // EKRANI YENİLE
     // ==================================================
 
-    render();
+render();
 
+// ==================================================
+// CLAIM CEVAP PENCERESİ
+// render() sonrasında tekrar aç
+// ==================================================
+
+if (
+    state.claimActive &&
+    state.bid.winner !== null &&
+    state.bid.winner !== undefined
+) {
+
+    const winner = state.bid.winner;
+
+    const myTeam =
+        TEAM_OF(state.viewSeat);
+
+    const bidTeam =
+        TEAM_OF(winner);
+
+    const alreadyVoted =
+        state.claimVotes &&
+        state.claimVotes[state.viewSeat] !== null;
+
+    const canAnswer =
+        myTeam !== bidTeam &&
+        !alreadyVoted;
+
+    console.log(
+        "🔥 POST RENDER CLAIM CHECK:",
+        {
+            claimActive:
+                state.claimActive,
+
+            claimOffer:
+                state.claimOffer,
+
+            mySeat:
+                state.viewSeat,
+
+            winner,
+            myTeam,
+            bidTeam,
+            alreadyVoted,
+            canAnswer
+        }
+    );
+
+    if (canAnswer) {
+
+        openClaimAnswerDialog();
+
+    }
+}
+
+
+console.log("🚨 FINAL RENDER AFTER CLAIM:", {
+    claimActive: state.claimActive,
+    viewSeat: state.viewSeat,
+    claimOffer: state.claimOffer,
+
+    dialogVisible:
+        document.getElementById("tableDialog")?.style.display,
+
+    dialogHTML:
+        document.getElementById("tableDialogButtons")?.innerHTML
+});
 
     // ==================================================
     // DEBUG
@@ -9947,6 +10383,10 @@ function getOnlineGameState() {
             ...state.scoreHistory
         ],
 
+ match: {
+    ...state.match
+},
+
         bidStarter: state.bidStarter,
 
         dealer: state.dealer,
@@ -9958,6 +10398,17 @@ function getOnlineGameState() {
 
         partnerHandOpen: state.partnerHandOpen,
         gameViewReady: state.gameViewReady,
+
+claimActive: state.claimActive,
+claimOffer: state.claimOffer,
+claimYesCount: state.claimYesCount,
+
+claimVotes: {
+    ...state.claimVotes
+},
+
+claimUsed: state.claimUsed,
+
 
         bid: {
             currentBid: state.bid.currentBid,
