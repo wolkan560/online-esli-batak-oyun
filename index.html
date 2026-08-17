@@ -2873,6 +2873,18 @@ input {
     color: #f1f1f1;
     font-weight: 700;
 }
+/*  En Düşük İhale*/
+
+#minimumBidSelect {
+    min-width: 220px !important;
+    width: 220px !important;
+    box-sizing: border-box !important;
+}
+
+#minimumBidRow label {
+    color: inherit !important;
+}
+
 /* ===== CSS BÖLÜMÜ BİTİŞ ===== */
 
 
@@ -3212,6 +3224,8 @@ const el = (id) => document.getElementById(id);
 
 const state={
 
+dealAnimationNo: 0,
+
 bidStarter: null,
 nextBidStarter: null,
 
@@ -3259,7 +3273,7 @@ gameViewReady:false,
 
 aiBidPlayers:[
 false, // Kuzey
-true,  // Doğu
+false,  // Doğu
 false, // Güney
 false  // Batı
 ],
@@ -5151,23 +5165,6 @@ mandatoryRuleSelect.addEventListener("change", () => {
 
 });
 
-const cardBackSelect = document.getElementById("cardBackSelect");
-
-cardBackSelect.value = state.cardBackTheme;
-
-cardBackSelect.addEventListener("change", () => {
-
-    state.cardBackTheme = cardBackSelect.value;
-
-    render();
-
-    showToast(
-        state.cardBackTheme === "blue"
-            ? "🃏 Kart arka yüzü Mavi olarak ayarlandı."
-            : "🃏 Kart arka yüzü Kırmızı olarak ayarlandı."
-    );
-
-});
 
 const settingsBtn = document.getElementById("settingsBtn");
 const settingsModal = document.getElementById("settingsModal");
@@ -5245,35 +5242,6 @@ settingsBtn.addEventListener("click", () => {
 closeSettingsBtn.addEventListener("click", () => {
     settingsModal.classList.add("hidden");
 });
-
-// ===== İhale Botları =====
-
-// İlk değerleri yükle
-el("aiBidNorth").checked = state.aiBidPlayers[0];
-el("aiBidEast").checked  = state.aiBidPlayers[1];
-el("aiBidSouth").checked = state.aiBidPlayers[2];
-el("aiBidWest").checked  = state.aiBidPlayers[3];
-
-// Değişince state'i güncelle
-el("aiBidNorth").onchange = e => {
-    state.aiBidPlayers[0] = e.target.checked;
-    saveAppData();
-};
-
-el("aiBidEast").onchange = e => {
-    state.aiBidPlayers[1] = e.target.checked;
-    saveAppData();
-};
-
-el("aiBidSouth").onchange = e => {
-    state.aiBidPlayers[2] = e.target.checked;
-    saveAppData();
-};
-
-el("aiBidWest").onchange = e => {
-    state.aiBidPlayers[3] = e.target.checked;
-    saveAppData();
-};
 
 const backBtn = el("backToTableBtn");
 
@@ -7556,6 +7524,16 @@ async function dealNewHand() {
 
     resetDeal();
 
+    // Eski elin ihale/koz state'i
+    // yeni el dağıtılırken taşınmasın.
+    resetBid();
+
+    state.bidStarter = null;
+
+    state.selectedTrump = "";
+    state.bid.forcedSeven = false;
+    state.bid.forcedSevenResolved = false;
+
     // Önce eski ortak eli kapansın
     state.gameViewReady = false;
     render();
@@ -7582,10 +7560,35 @@ async function dealNewHand() {
 
 state.dealingOnline = true;
 
-await playDealAnimation();
+if (state.onlineMode) {
+
+    state.dealAnimationNo++;
+
+    console.log(
+        "🔥 DEAL ANIMATION START:",
+        state.dealAnimationNo
+    );
+
+    await syncOnlineGameState();
+}
+
+if (state.onlineMode) {
+
+    // Gerçek kartları dağıt ama animasyonu gösterme.
+    await playDealAnimation(false);
+
+    // Herkesin göreceği tek dağıtım animasyonu.
+    await playRemoteDealAnimation();
+
+} else {
+
+    // Offline'da eski sistem aynen devam.
+    await playDealAnimation(true);
+
+}
 
 console.log(
-    "AFTER PLAY DEAL:",
+    "AFTER DEAL:",
     state.hands.map(hand => hand.length)
 );
 
@@ -7594,12 +7597,6 @@ state.dealNo++;
 
 // Yeni elde ortak eli tekrar gizle
 state.gameViewReady = false;
-
-
-// Yeni elin ihale state'ini sıfırla
-resetBid();
-
-state.bidStarter = null;
 
 console.log(
     "BEFORE ONLINE DEAL SYNC:",
@@ -7648,14 +7645,20 @@ render();
 }
 
 
-async function playDealAnimation(){
+async function playDealAnimation(showAnimation = true){
 
     // Boş eller göster
     state.hands = [[], [], [], []];
 
+if (showAnimation) {
+
     render();
 
-    await new Promise(r => setTimeout(r, 180));
+    await new Promise(r =>
+        setTimeout(r, 180)
+    );
+
+}
 
     const deck = createDeck();
 
@@ -7705,14 +7708,20 @@ for(let i = 1; i <= 4; i++){
             // O oyuncunun kartlarını sırala
             state.hands[player].sort(compareCards);
 
-            render();
+if (showAnimation) {
 
-            const delay =
-    state.dealPattern === "single"
-        ? 180
-        : 280;
+    render();
 
-await new Promise(r => setTimeout(r, delay));
+    const delay =
+        state.dealPattern === "single"
+            ? 180
+            : 280;
+
+    await new Promise(r =>
+        setTimeout(r, delay)
+    );
+
+}
 
         }
 
@@ -7736,6 +7745,131 @@ console.log(
 
 }
 
+
+async function dealCardsImmediately(){
+
+    state.hands = [[], [], [], []];
+
+    const deck = createDeck();
+
+    let index = 0;
+
+    const dealPatterns = {
+        "4-3-3-3": [4, 3, 3, 3],
+        "3-2-2-2-2-2": [3, 2, 2, 2, 2, 2],
+        "4-4-5": [4, 4, 5],
+        "single": [1,1,1,1,1,1,1,1,1,1,1,1,1]
+    };
+
+    const rounds =
+        dealPatterns[state.dealPattern] ||
+        [4, 3, 3, 3];
+
+    if(state.dealer == null){
+        state.dealer =
+            Math.floor(Math.random() * 4);
+    }
+
+    state.currentDealer =
+        state.dealer;
+
+    state.mandatoryPlayer =
+        state.currentDealer;
+
+    const order = [];
+
+    for(let i = 1; i <= 4; i++){
+
+        order.push(
+            (state.dealer - i + 4) % 4
+        );
+
+    }
+
+    // GERÇEK DAĞITIM
+    for(const amount of rounds){
+
+        for(const player of order){
+
+            for(let i = 0; i < amount; i++){
+
+                state.hands[player].push(
+                    deck[index++]
+                );
+
+            }
+
+            state.hands[player].sort(compareCards);
+        }
+    }
+
+    // Sonraki elde dağıtıcı değişsin
+    state.dealer =
+        (state.dealer + 3) % 4;
+
+    console.log(
+        "REAL DEAL FINISHED:",
+        state.hands.map(
+            hand => hand.length
+        )
+    );
+}
+
+
+async function playRemoteDealAnimation(){
+
+    const dealPatterns = {
+        "4-3-3-3": [4, 3, 3, 3],
+        "3-2-2-2-2-2": [3, 2, 2, 2, 2, 2],
+        "4-4-5": [4, 4, 5],
+        "single": [1,1,1,1,1,1,1,1,1,1,1,1,1]
+    };
+
+    const rounds =
+        dealPatterns[state.dealPattern] ||
+        [4, 3, 3, 3];
+
+    // Sadece görsel sayaç
+    const visualCounts =
+        [0, 0, 0, 0];
+
+    renderDealAnimation(visualCounts);
+
+    await new Promise(r =>
+        setTimeout(r, 180)
+    );
+
+    const order = [];
+
+    for(let i = 1; i <= 4; i++){
+
+        order.push(
+            (state.currentDealer - i + 4) % 4
+        );
+
+    }
+
+    for(const amount of rounds){
+
+        for(const player of order){
+
+            visualCounts[player] += amount;
+
+            renderDealAnimation(
+                visualCounts
+            );
+
+            const delay =
+                state.dealPattern === "single"
+                    ? 180
+                    : 280;
+
+            await new Promise(r =>
+                setTimeout(r, delay)
+            );
+        }
+    }
+}
 
 
 function resetDeal(){
@@ -8910,6 +9044,91 @@ window.canClaim = canClaim;
 
 
 
+function renderDealVisual(counts) {
+
+    for (let i = 0; i < 4; i++) {
+
+        const handEl =
+            el(`hand${i + 1}`);
+
+        handEl.innerHTML = "";
+
+        for (
+            let c = 0;
+            c < counts[i];
+            c++
+        ) {
+
+            const back =
+                document.createElement("div");
+
+            back.className =
+                `card-back ${state.cardBackTheme}`;
+
+            handEl.appendChild(back);
+        }
+
+        el(`count${i + 1}`).textContent =
+            `${counts[i]} kart`;
+    }
+}
+
+async function playRemoteDealAnimation() {
+
+    const dealPatterns = {
+        "4-3-3-3": [4, 3, 3, 3],
+        "3-2-2-2-2-2": [3, 2, 2, 2, 2, 2],
+        "4-4-5": [4, 4, 5],
+        "single": [1,1,1,1,1,1,1,1,1,1,1,1,1]
+    };
+
+    const rounds =
+        dealPatterns[state.dealPattern] ||
+        [4, 3, 3, 3];
+
+    const counts = [0, 0, 0, 0];
+
+    renderDealVisual(counts);
+
+    await new Promise(r =>
+        setTimeout(r, 180)
+    );
+
+    const order = [];
+
+    for (let i = 1; i <= 4; i++) {
+
+        order.push(
+            (state.currentDealer - i + 4) % 4
+        );
+
+    }
+
+    for (const amount of rounds) {
+
+        for (const player of order) {
+
+            counts[player] += amount;
+
+            renderDealVisual(counts);
+
+            const delay =
+                state.dealPattern === "single"
+                    ? 180
+                    : 280;
+
+            await new Promise(r =>
+                setTimeout(r, delay)
+            );
+        }
+    }
+
+    // Animasyon bitti.
+    // Gerçek eller zaten state.hands içinde hazır.
+    render();
+}
+
+
 function renderHand(playerIndex){
 
     const handEl=el(`hand${playerIndex+1}`);
@@ -9323,6 +9542,39 @@ console.log("ONLINE APPLY TURN DEBUG:", {
         state.gameViewReady =
             gameState.gameViewReady;
     }
+
+if (gameState.dealAnimationNo !== undefined) {
+
+    const oldDealAnimationNo =
+        state.dealAnimationNo;
+
+    const newDealAnimationNo =
+        gameState.dealAnimationNo;
+
+    state.dealAnimationNo =
+        newDealAnimationNo;
+
+    console.log("🔥 DEAL ANIMATION STATE:", {
+        oldDealAnimationNo,
+        newDealAnimationNo,
+        onlineMode: state.onlineMode,
+        viewSeat: state.viewSeat
+    });
+
+    // Yeni bir dağıtım gerçekten başladıysa
+    if (
+        state.onlineMode &&
+        newDealAnimationNo > oldDealAnimationNo
+    ) {
+
+        console.log(
+            "🔥 REMOTE DEAL ANIMATION STARTING:",
+            newDealAnimationNo
+        );
+
+        playRemoteDealAnimation();
+    }
+}
 
 // ==================================================
 // CLAIM STATE
@@ -9867,31 +10119,32 @@ if (
         // KOZ HENÜZ SEÇİLMEDİ
         // ----------------------------------------------
 
-        if (
-            state.bid.winner !== null &&
-            !state.selectedTrump
-        ) {
+if (
+    !state.dealingOnline &&
+    state.bid.winner !== null &&
+    !state.selectedTrump
+) {
 
-            // Sadece ihaleyi alan oyuncu koz seçer
-            if (
-                state.viewSeat ===
-                state.bid.winner
-            ) {
+    // Sadece ihaleyi alan oyuncu koz seçer
+    if (
+        state.viewSeat ===
+        state.bid.winner
+    ) {
 
-                console.log(
-                    "ONLINE TRUMP DIALOG OPEN:",
-                    {
-                        winner:
-                            state.bid.winner,
+        console.log(
+            "ONLINE TRUMP DIALOG OPEN:",
+            {
+                winner:
+                    state.bid.winner,
 
-                        viewSeat:
-                            state.viewSeat
-                    }
-                );
-
-                renderTrumpDialog();
+                viewSeat:
+                    state.viewSeat
             }
-        }
+        );
+
+        renderTrumpDialog();
+    }
+}
 
 
         // ----------------------------------------------
@@ -10269,7 +10522,6 @@ window.applyOnlineGameState =
     state.winnerOfLastTrick = snapshot.winnerOfLastTrick;
     state.scores = { ...snapshot.scores };
     state.trickStacks = [...snapshot.trickStacks];
-    state.trickStacks = [...snapshot.trickStacks];
     render();
   }
 
@@ -10386,6 +10638,8 @@ function getOnlineGameState() {
  match: {
     ...state.match
 },
+
+dealAnimationNo: state.dealAnimationNo,
 
         bidStarter: state.bidStarter,
 
@@ -10679,23 +10933,7 @@ const batakAI = new BatakAI();
 </div>
 </div>
 
-<div class="settings-section">
-<label><strong>🤖 İhale Botları</strong></label>
-<div class="checkbox-group">
-<label><input type="checkbox" id="aiBidNorth"> Kuzey</label>
-<label><input type="checkbox" id="aiBidEast"> Doğu</label>
-<label><input type="checkbox" id="aiBidSouth"> Güney</label>
-<label><input type="checkbox" id="aiBidWest"> Batı</label>
-</div>
-</div>
 
-<div class="settings-section">
-<label for="cardBackSelect"><strong>🃏 Kart Rengi</strong></label>
-<select id="cardBackSelect">
-<option value="blue">Mavi</option>
-<option value="red">Kırmızı</option>
-</select>
-</div>
 
 <button id="closeSettingsBtn">Kapat</button>
 
